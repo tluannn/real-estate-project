@@ -1,0 +1,15 @@
+# Slides & local design/scratch artifacts (excluded per user request)
+Real-estate-frontend/presentation.html
+Real-estate-frontend/.impeccable/
+Real-estate-frontend/mockup/
+
+# Backend build & runtime uploads
+Real-estate-backend/target/
+Real-estate-backend/uploads/
+
+# IDE, OS, secrets
+.idea/
+.vscode/
+*.iml
+.env
+.DS_Store

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tổng quan | Quản trị</title>
+  <link rel="icon" href="../favicon.svg?v=2">
+  <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="../vendor/adminlte/adminlte.min.css">
+  <link rel="stylesheet" href="../css/fonts.css?v=5">
+  <link rel="stylesheet" href="css/admin.css?v=7">
+</head>
+<body class="overview hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light" id="navbar"></nav>
+  <aside class="main-sidebar sidebar-dark-teal" id="sidebar"></aside>
+  <div class="content-wrapper">
+    <div class="content-header"><div class="container-fluid"><h1>Tổng quan</h1></div></div>
+    <section class="content"><div class="container-fluid">
+      <div class="row" id="boxes"></div>
+      <div class="row">
+        <div class="col-lg-6"><div class="card"><div class="card-header"><h2 class="card-title">Tin đăng trong 12 tháng có dữ liệu gần nhất</h2></div><div class="card-body"><div class="chart"><canvas id="byMonth" role="img" aria-label="Biểu đồ số tin đăng theo tháng"></canvas></div></div></div></div>
+        <div class="col-lg-6"><div class="card"><div class="card-header"><h2 class="card-title">Số tin đang hiển thị theo dự án</h2></div><div class="card-body"><div class="chart"><canvas id="byProject" role="img" aria-label="Biểu đồ số tin theo dự án"></canvas></div></div></div></div>
+        <div class="col-lg-6"><div class="card"><div class="card-header"><h2 class="card-title">Đơn đặt gần đây</h2><a class="float-right" href="entity.html?r=orders">Xem tất cả →</a></div><div class="card-body table-responsive p-0"><table class="table"><thead><tr><th>Mã</th><th>Khách</th><th>Điện thoại</th><th>Yêu cầu</th><th>Ngày hẹn</th><th>Trạng thái</th></tr></thead><tbody id="orders"></tbody></table></div></div></div>
+        <div class="col-lg-6"><div class="card"><div class="card-header"><h2 class="card-title">Tin chờ duyệt</h2><a class="float-right" href="entity.html?r=realestates&amp;status=0">Xem tất cả →</a></div><div class="card-body table-responsive p-0"><table class="table"><thead><tr><th>Mã</th><th>Tin</th><th>Giá</th><th>Ngày đăng</th></tr></thead><tbody id="pending"></tbody></table></div></div></div>
+      </div>
+    </div></section>
+  </div>
+</div>
+  <script src="../vendor/jquery/jquery.min.js"></script>
+  <script src="../vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="../vendor/adminlte/adminlte.min.js"></script>
+  <script src="../vendor/chartjs/Chart.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/admin.js?v=5"></script>
+  <script src="js/dashboard.js?v=7"></script>
+</body>
+</html>

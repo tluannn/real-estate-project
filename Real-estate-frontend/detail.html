@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi tiết tin | Home24h</title>
+  <link rel="icon" href="favicon.svg?v=2">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/fonts.css?v=5">
+  <link rel="stylesheet" href="css/site.css?v=6">
+  <link rel="stylesheet" href="css/home.css?v=7">
+  <link rel="stylesheet" href="css/browse.css?v=7">
+</head>
+<body class="market detail">
+  <header id="header"></header>
+  <main>
+    <div class="container pt-4" id="detail"><p>Đang tải…</p></div>
+    <template id="orderTemplate">
+      <form class="panel panel-sticky" id="orderForm" novalidate>
+        <h2><i class="far fa-calendar-check"></i> Gửi yêu cầu</h2>
+        <div class="form-group"><label for="orderType">Yêu cầu</label><select class="custom-select" id="orderType" name="orderType"></select></div>
+        <div class="form-group" id="visitGroup"><label for="visitDate">Ngày hẹn xem</label><input type="date" class="form-control" id="visitDate" name="visitDate"></div>
+        <div class="form-group"><label for="fullName">Họ tên</label><input class="form-control" id="fullName" name="fullName" autocomplete="name"></div>
+        <div class="form-group"><label for="phone">Số điện thoại</label><input class="form-control" id="phone" name="phone" inputmode="tel" autocomplete="tel"></div>
+        <div class="form-group"><label for="email">Email (không bắt buộc)</label><input type="email" class="form-control" id="email" name="email" autocomplete="email"></div>
+        <div class="form-group"><label for="message">Lời nhắn</label><textarea class="form-control" id="message" name="message" rows="2" maxlength="1000"></textarea></div>
+        <div class="notice notice-error form-error d-none mb-3" role="alert"></div>
+        <button class="btn btn-accent btn-block">Gửi yêu cầu</button>
+      </form>
+    </template>
+    <dialog id="viewer" aria-label="Ảnh bất động sản">
+      <form method="dialog"><button class="btn btn-light" aria-label="Đóng ảnh">×</button></form>
+      <div id="fullPhoto"></div>
+    </dialog>
+  </main>
+  <footer id="footer"></footer>
+
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/site.js?v=4"></script>
+  <script src="js/saved.js"></script>
+  <script src="js/detail.js?v=4"></script>
+</body>
+</html>

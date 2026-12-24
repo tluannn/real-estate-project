@@ -1,0 +1,48 @@
+:root {
+  --brand: #0f766e;
+  --brand-deep: #115e59;
+  --brand-soft: #ebf8f4;
+  --brand-active: #d5f1e9;
+  --brand-border: #9dd6c8;
+  --brand-ring: rgb(15 118 110 / 18%);
+  --bg: #f5f9f7;
+  --surface: #fff;
+  --surface-alt: #edf4f1;
+  --border: #d6e4df;
+  --border-strong: #758b85;
+  --ink: #102d2c;
+  --muted: #506461;
+  --on-dark: #d4e7e2;
+  --on-dark-muted: #b1cec6;
+  --on-dark-hover: #99f6e4;
+  --price: #c2410c;
+  --danger: #be123c;
+  --favorite: #e11d48;
+  --favorite-soft: #fff1f4;
+  --banner-text: #e0fff1;
+  /* Giữ lớp phủ tối ít nhất 72% kể cả khi ảnh nền trắng. */
+  --banner-overlay: linear-gradient(90deg, rgb(5 46 41 / 94%), rgb(5 46 41 / 72%));
+}
+
+.btn:focus-visible, .nav-link:focus-visible, .page-link:focus-visible,
+.form-control:focus-visible, .custom-select:focus-visible, button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.btn:is(.btn-accent, .btn-primary):not(:disabled):not(.disabled):active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.btn:is(.btn-accent, .btn-primary, .btn-line):is(:disabled, .disabled),
+.form-control:disabled, .custom-select:disabled {
+  background-color: var(--surface-alt);
+  color: var(--muted);
+  border-color: var(--border);
+  opacity: 1;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.form-control::placeholder { color: var(--muted); opacity: 1; }
+.form-control:enabled:hover:not(:focus):not(.is-invalid),
+.custom-select:enabled:hover:not(:focus):not(.is-invalid) { border-color: var(--brand); }

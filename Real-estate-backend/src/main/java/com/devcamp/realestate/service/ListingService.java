@@ -1,0 +1,228 @@
+package com.devcamp.realestate.service;
+
+import com.devcamp.realestate.dto.*;
+import com.devcamp.realestate.entity.*;
+import com.devcamp.realestate.exception.ApiException;
+import com.devcamp.realestate.repository.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+
+/** Nghiệp vụ tin bất động sản phía khách hàng: tìm kiếm, xem chi tiết, đăng tin. */
+@Service
+public class ListingService {
+
+    public static final int PENDING = 0;
+    public static final int PUBLISHED = 1;
+    public static final int SOLD = 3;
+    public static final int HIDDEN = 4;
+    private static final Set<Integer> REQUESTS = Set.of(0, 2, 3, 4);
+    private static final int MAX_SIZE = 60;
+
+    private final RealEstateRepository realEstates;
+    private final ListingMapper mapper;
+    private final DistrictRepository districts;
+    private final WardRepository wards;
+    private final ProjectRepository projects;
+
+    public ListingService(RealEstateRepository realEstates, ListingMapper mapper, DistrictRepository districts,
+                          WardRepository wards, ProjectRepository projects) {
+        this.realEstates = realEstates;
+        this.mapper = mapper;
+        this.districts = districts;
+        this.wards = wards;
+        this.projects = projects;
+    }
+
+    public PageResponse<ListingCard> search(ListingFilter f, int page, int size) {
+        PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_SIZE));
+        Page<RealEstate> result = realEstates.findAll(toSpec(f), pageable);
+        return PageResponse.of(result, mapper::toCards);
+    }
+
+    public ListingCard view(Integer id) {
+        RealEstate r = realEstates.findByIdAndStatus(id, PUBLISHED)
+                .orElseThrow(() -> ApiException.notFound("Tin này không tồn tại hoặc đã ngừng hiển thị"));
+        realEstates.increaseView(id);
+        r.setViewNum((r.getViewNum() == null ? 0 : r.getViewNum()) + 1);
+        return mapper.toCard(r);
+    }
+
+    public List<ListingCard> similar(Integer id, int limit) {
+        RealEstate r = realEstates.findByIdAndStatus(id, PUBLISHED)
+                .orElseThrow(() -> ApiException.notFound("Tin này không tồn tại hoặc đã ngừng hiển thị"));
+        return mapper.toCards(realEstates.findSimilar(id, r.getRequest(), r.getProjectId(), r.getDistrictId(),
+                PageRequest.of(0, Math.min(Math.max(limit, 1), 12))));
+    }
+
+    public List<ListingCard> mine(Integer customerId) {
+        return mapper.toCards(realEstates.findByCustomerIdOrderByIdDesc(customerId));
+    }
+
+    /** Tin khách đăng luôn ở trạng thái chờ duyệt. */
+    public ListingCard create(ListingRequest req, Integer customerId) {
+        RealEstate r = new RealEstate();
+        r.setCustomerId(customerId);
+        r.setCreateBy(customerId);
+        return apply(r, req, customerId);
+    }
+
+    /** Sửa tin thì phải duyệt lại, tránh sửa nội dung sau khi đã được duyệt. */
+    public ListingCard update(Integer id, ListingRequest req, Integer customerId) {
+        RealEstate r = owned(id, customerId);
+        if (r.getStatus() == SOLD) {
+            throw ApiException.conflict("Tin đã giao dịch, không sửa được nữa");
+        }
+        return apply(r, req, customerId);
+    }
+
+    /** Khách không xoá hẳn tin, chỉ ẩn đi để giữ lịch sử đơn đặt. */
+    public void hide(Integer id, Integer customerId) {
+        RealEstate r = owned(id, customerId);
+        if (r.getStatus() == SOLD) {
+            throw ApiException.conflict("Tin đã giao dịch, không ẩn được nữa");
+        }
+        r.setStatus(HIDDEN);
+        realEstates.save(r);
+    }
+
+    private RealEstate owned(Integer id, Integer customerId) {
+        return realEstates.findById(id)
+                .filter(r -> customerId.equals(r.getCustomerId()))
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tin của bạn"));
+    }
+
+    private ListingCard apply(RealEstate r, ListingRequest q, Integer customerId) {
+        validate(q);
+        r.setTitle(q.title().trim());
+        r.setType(q.type());
+        r.setRequest(q.request());
+        r.setProvinceId(q.provinceId());
+        r.setDistrictId(q.districtId());
+        r.setWardsId(q.wardsId());
+        r.setProjectId(q.projectId());
+        r.setAddress(q.address().trim());
+        r.setPrice(q.price());
+        r.setPriceRent(q.priceRent());
+        r.setAcreage(q.acreage());
+        r.setDirection(q.direction());
+        r.setBedroom(q.bedroom());
+        r.setBath(q.bath());
+        r.setFurnitureType(q.furnitureType());
+        r.setDescription(q.description());
+        r.setPhoto(q.photo() == null ? "" : q.photo());
+        r.setUpdateBy(customerId);
+        r.setStatus(PENDING);
+        return mapper.toCard(realEstates.save(r));
+    }
+
+    private void validate(ListingRequest q) {
+        if (!REQUESTS.contains(q.request())) {
+            throw ApiException.badRequest("Nhu cầu không hợp lệ");
+        }
+        boolean rent = q.request() == 3 || q.request() == 4;
+        long amount = rent ? (q.priceRent() == null ? 0 : q.priceRent()) : (q.price() == null ? 0 : q.price());
+        if (amount <= 0) {
+            throw ApiException.badRequest(rent ? "Vui lòng nhập giá thuê" : "Vui lòng nhập giá bán");
+        }
+        District d = districts.findById(q.districtId()).orElseThrow(() -> ApiException.badRequest("Quận/huyện không tồn tại"));
+        if (!q.provinceId().equals(d.getProvinceId())) {
+            throw ApiException.badRequest("Quận/huyện không thuộc tỉnh/thành đã chọn");
+        }
+        if (q.wardsId() != null && wards.findById(q.wardsId())
+                .filter(w -> q.districtId().equals(w.getDistrictId())).isEmpty()) {
+            throw ApiException.badRequest("Phường/xã không thuộc quận/huyện đã chọn");
+        }
+        if (q.projectId() != null && !projects.existsById(q.projectId())) {
+            throw ApiException.badRequest("Dự án không tồn tại");
+        }
+    }
+
+    private Specification<RealEstate> toSpec(ListingFilter f) {
+        return (root, query, cb) -> {
+            List<Predicate> p = new ArrayList<>();
+            p.add(cb.equal(root.get("status"), PUBLISHED));
+            if (f.keyword() != null && !f.keyword().isBlank()) {
+                String like = CrudService.likePattern(f.keyword());
+                Subquery<Integer> byProject = query.subquery(Integer.class);
+                Root<Project> pj = byProject.from(Project.class);
+                byProject.select(pj.get("id")).where(cb.like(cb.lower(pj.get("name")), like, '!'));
+                p.add(cb.or(
+                        cb.like(cb.lower(root.get("title")), like, '!'),
+                        cb.like(cb.lower(root.get("address")), like, '!'),
+                        cb.like(cb.lower(root.get("description")), like, '!'),
+                        root.get("projectId").in(byProject)));
+            }
+            equal(p, cb, root, "type", f.type());
+            equal(p, cb, root, "request", f.request());
+            equal(p, cb, root, "provinceId", f.provinceId());
+            equal(p, cb, root, "districtId", f.districtId());
+            equal(p, cb, root, "projectId", f.projectId());
+            equal(p, cb, root, "direction", f.direction());
+            if (f.bedroom() != null) {
+                // 4 nghĩa là "từ 4 phòng ngủ trở lên"
+                p.add(f.bedroom() >= 4 ? cb.ge(root.<Integer>get("bedroom"), 4) : cb.equal(root.get("bedroom"), f.bedroom()));
+            }
+            Expression<Long> money = moneyOf(f, root);
+            if (f.minPrice() != null) {
+                p.add(cb.ge(money, f.minPrice()));
+            }
+            if (f.maxPrice() != null) {
+                p.add(cb.le(money, f.maxPrice()));
+                p.add(cb.gt(money, 0L)); // giá 0 nghĩa là thoả thuận, không tính là rẻ
+            }
+            if (f.minAcreage() != null) {
+                p.add(cb.ge(root.get("acreage"), f.minAcreage()));
+            }
+            if (f.maxAcreage() != null) {
+                p.add(cb.le(root.get("acreage"), f.maxAcreage()));
+                p.add(cb.gt(root.get("acreage"), 0));
+            }
+            if (query.getResultType() != Long.class) {
+                query.orderBy(orders(f, root, cb, money));
+            }
+            return cb.and(p.toArray(new Predicate[0]));
+        };
+    }
+
+    /** Tin thuê lọc theo giá thuê, tin bán lọc theo giá bán. */
+    private static Expression<Long> moneyOf(ListingFilter f, Root<RealEstate> root) {
+        boolean rent = f.request() != null && (f.request() == 3 || f.request() == 4);
+        return rent ? root.<Integer>get("priceRent").as(Long.class) : root.get("price");
+    }
+
+    private static List<jakarta.persistence.criteria.Order> orders(ListingFilter f, Root<RealEstate> root,
+                                                                   CriteriaBuilder cb, Expression<Long> money) {
+        List<jakarta.persistence.criteria.Order> o = new ArrayList<>();
+        String sort = f.sort() == null ? "newest" : f.sort();
+        if (sort.startsWith("price")) {
+            // Tin thoả thuận (giá trống hoặc 0) luôn xếp cuối
+            o.add(cb.asc(cb.<Integer>selectCase().when(cb.gt(money, 0L), 0).otherwise(1)));
+        }
+        switch (sort) {
+            case "newest" -> o.add(cb.desc(root.get("dateCreate")));
+            case "price_asc" -> o.add(cb.asc(money));
+            case "price_desc" -> o.add(cb.desc(money));
+            case "acreage_desc" -> o.add(cb.desc(root.get("acreage")));
+            case "view_desc" -> o.add(cb.desc(root.get("viewNum")));
+            default -> throw ApiException.badRequest("Kiểu sắp xếp không hợp lệ");
+        }
+        o.add(cb.desc(root.get("id")));
+        return o;
+    }
+
+    private static void equal(List<Predicate> p, CriteriaBuilder cb, Root<RealEstate> root, String field, Object value) {
+        if (value != null) {
+            p.add(cb.equal(root.get(field), value));
+        }
+    }
+}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Danh mục bất động sản | Home24h</title>
+  <link rel="icon" href="favicon.svg?v=2">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/fonts.css?v=5">
+  <link rel="stylesheet" href="css/site.css?v=6">
+  <link rel="stylesheet" href="css/home.css?v=7">
+  <link rel="stylesheet" href="css/browse.css?v=7">
+</head>
+<body class="market listings">
+  <header id="header"></header>
+  <main>
+    <section class="catalog-head">
+      <div class="container">
+        <h1 id="heading">Tất cả nhà đất</h1>
+        <p id="summary" aria-live="polite">Đang tải…</p>
+      </div>
+    </section>
+    <div class="container">
+      <form class="filters" id="filters">
+        <div class="primary-filters">
+          <div class="form-group"><label for="keyword">Từ khoá</label><input class="form-control" id="keyword" name="keyword" placeholder="Dự án, địa chỉ"></div>
+          <div class="form-group"><label for="request">Nhu cầu</label><select class="custom-select" id="request" name="request"></select></div>
+          <div class="form-group"><label for="type">Loại bất động sản</label><select class="custom-select" id="type" name="type"></select></div>
+          <div class="form-group"><label for="price">Mức giá</label><select class="custom-select" id="price" name="price"></select></div>
+          <button class="btn btn-line" type="button" data-toggle="collapse" data-target="#filterBox" aria-controls="filterBox" aria-expanded="false"><i class="fas fa-sliders-h"></i> Bộ lọc</button>
+          <button class="btn btn-accent"><i class="fas fa-search"></i> Tìm kiếm</button>
+        </div>
+        <div class="collapse" id="filterBox">
+          <div class="more-filters">
+          <div class="form-group"><label for="provinceId">Tỉnh/thành</label><select class="custom-select" id="provinceId" name="provinceId"><option value="">Toàn quốc</option></select></div>
+          <div class="form-group"><label for="districtId">Quận/huyện</label><select class="custom-select" id="districtId" name="districtId" disabled><option value="">Mọi quận/huyện</option></select></div>
+          <div class="form-group"><label for="projectId">Dự án</label><select class="custom-select" id="projectId" name="projectId"><option value="">Mọi dự án</option></select></div>
+          <div class="form-group"><label for="acreage">Diện tích</label>
+                <select class="custom-select" id="acreage" name="acreage">
+                  <option value="">Mọi diện tích</option><option value="0-50">Đến 50 m²</option><option value="50-70">50 đến 70 m²</option><option value="70-100">70 đến 100 m²</option><option value="100-">Từ 100 m²</option>
+                </select></div>
+          <div class="form-group"><label for="bedroom">Phòng ngủ</label>
+                <select class="custom-select" id="bedroom" name="bedroom">
+                  <option value="">Bất kỳ</option><option value="1">1 phòng</option><option value="2">2 phòng</option><option value="3">3 phòng</option><option value="4">Từ 4 phòng</option>
+                </select></div>
+          <div class="form-group"><label for="direction">Hướng</label><select class="custom-select" id="direction" name="direction"></select></div>
+          </div>
+          <div class="filter-actions"><a href="listings.html">Xoá bộ lọc</a><button class="btn btn-accent">Áp dụng bộ lọc</button></div>
+        </div>
+      </form>
+      <div id="applied" aria-label="Bộ lọc đang dùng"></div>
+      <div class="toolbar">
+        <span id="range"></span>
+        <div>
+          <label class="sr-only" for="sort">Sắp xếp</label>
+          <select class="custom-select" id="sort">
+                <option value="newest">Mới nhất</option><option value="price_asc">Giá tăng dần</option><option value="price_desc">Giá giảm dần</option><option value="acreage_desc">Diện tích lớn trước</option><option value="view_desc">Xem nhiều nhất</option>
+              </select>
+        </div>
+      </div>
+      <div class="floor" id="list" aria-live="polite"></div>
+      <nav aria-label="Phân trang"><ul class="pagination justify-content-center flex-wrap" id="pages"></ul></nav>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/site.js?v=4"></script>
+  <script src="js/saved.js"></script>
+  <script src="js/listings.js?v=4"></script>
+</body>
+</html>

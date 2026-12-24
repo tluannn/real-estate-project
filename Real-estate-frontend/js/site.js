@@ -1,0 +1,145 @@
+"use strict";
+/* Phần dùng chung của trang khách hàng: header, footer, thẻ tin, hình minh hoạ. */
+
+const api = createApi("re_customer", () => { location.href = "login.html"; });
+
+function currentCustomer() {
+  return api.session.get()?.user || null;
+}
+
+function requireLogin() {
+  if (currentCustomer()) return true;
+  location.href = "login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search);
+  return false;
+}
+
+function renderLayout() {
+  const user = currentCustomer();
+  const market = document.body.classList.contains("market");
+  const page = location.pathname.split("/").pop() || "index.html";
+  const request = new URLSearchParams(location.search).get("request");
+  const link = (href, text, active) => `<li class="nav-item"><a class="nav-link${active ? " active" : ""}" href="${href}">${text}</a></li>`;
+  $("#header").html(`
+    <nav class="navbar navbar-expand-lg site-nav">
+      <div class="container">
+        <a class="navbar-brand" href="index.html">${market ? '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="var(--brand)" stroke-width="3.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 34V16L20 4l16 12v18H25V22l-5-4-5 4v12Z"/></svg>Home<span>24h</span>' : '<span class="brand-mark" aria-hidden="true"></span>Home24h'}</a>
+        ${market ? '<button class="btn" id="saved" aria-label="Tin đã lưu" aria-haspopup="dialog"><i class="far fa-heart"></i></button>' : ''}
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Mở menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+          <ul class="navbar-nav mr-auto">
+            ${link("listings.html?request=0", "Mua nhà", page === "listings.html" && request === "0")}
+            ${link("listings.html?request=3", "Thuê nhà", page === "listings.html" && request === "3")}
+            ${market ? link(page === "index.html" ? "#projects" : "index.html#projects", "Dự án", false) : ""}
+            ${link("listings.html", "Tất cả tin", page === "listings.html" && !request)}
+          </ul>
+          <ul class="navbar-nav align-items-lg-center">
+            ${user
+              ? link("account.html", `<i class="far fa-user mr-1"></i>${esc(user.name)}`, page === "account.html")
+                + `<li class="nav-item"><button class="nav-link btn btn-link" id="logout">Đăng xuất</button></li>`
+              : link("login.html", "Đăng nhập", page === "login.html")}
+            <li class="nav-item ml-lg-2"><a class="btn btn-accent" href="post.html">${market ? '＋ ' : ''}Đăng tin</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>`);
+  $("#footer").html(`
+    <div class="container">
+      <div class="row">
+        <div class="col-md-5 mb-4">
+          <div class="footer-brand"><span class="brand-mark" aria-hidden="true"></span>Home24h</div>
+          <p>Sàn giao dịch bất động sản: tìm nhà, đặt lịch xem và đăng tin tại một nơi.</p>
+        </div>
+        <div class="col-6 col-md-3 mb-4">
+          <h2>Tìm nhà</h2>
+          <a href="listings.html?request=0">Căn hộ đang bán</a>
+          <a href="listings.html?request=3">Căn hộ cho thuê</a>
+        </div>
+        <div class="col-6 col-md-4 mb-4">
+          <h2>Dành cho bạn</h2>
+          <a href="post.html">Đăng tin</a>
+          <a href="account.html">Đơn đặt và tin của tôi</a>
+          <a href="admin/login.html">Trang quản trị</a>
+        </div>
+      </div>
+      <p class="footer-note">Đồ án cuối khoá. Dữ liệu tin lấy từ bộ dữ liệu mẫu home_24h.</p>
+    </div>`);
+  $("#logout").on("click", () => {
+    api.session.clear();
+    location.href = "index.html";
+  });
+}
+
+/* ---------- Ảnh minh hoạ cho tin chưa có ảnh thật ---------- */
+
+const SAMPLE_PHOTOS = {
+  0: ["img/land-1.jpg"],
+  1: ["img/house-1.jpg", "img/apartment-2.jpg"],
+  2: ["img/apartment-1.jpg", "img/apartment-2.jpg", "img/apartment-3.jpg"],
+  3: ["img/office-1.jpg"],
+  4: ["img/retail-1.jpg"],
+  5: ["img/room-1.jpg"]
+};
+
+function samplePhoto(id, type) {
+  const list = SAMPLE_PHOTOS[type] || SAMPLE_PHOTOS[2];
+  return list[Math.abs(+id || 0) % list.length];
+}
+
+function drawnHtml(r) {
+  return `<div class="drawn"><img src="${samplePhoto(r.id, r.type)}" alt="${esc(r.title || "Ảnh minh hoạ bất động sản")}" loading="lazy"><span class="drawn-note">Ảnh minh hoạ</span></div>`;
+}
+
+/** Ảnh thật nếu mở được, nếu không thì dùng ảnh minh hoạ theo loại bất động sản. */
+function mediaHtml(r, name) {
+  const photo = name || photosOf(r.photo)[0];
+  return photo ? `<img src="${photoUrl(photo)}" alt="${esc(r.title)}" loading="lazy" data-fallback="${r.id}" data-type="${r.type}">` : drawnHtml(r);
+}
+
+// Sự kiện error của ảnh không nổi bọt nên phải bắt ở pha capture
+document.addEventListener("error", e => {
+  const id = e.target.dataset?.fallback;
+  if (id) $(e.target).replaceWith(drawnHtml({ id: +id, type: +e.target.dataset.type, title: e.target.alt }));
+}, true);
+
+/* ---------- Thẻ tin ---------- */
+
+function cardHtml(r) {
+  const facts = [
+    r.acreage > 0 ? `<span><i class="fas fa-vector-square"></i>${numberVi.format(r.acreage)} m²</span>` : "",
+    r.bedroom > 0 ? `<span><i class="fas fa-bed"></i>${r.bedroom} PN</span>` : "",
+    DIRECTIONS[r.direction] ? `<span><i class="far fa-compass"></i>${DIRECTIONS[r.direction]}</span>` : ""
+  ].join("");
+  return `
+    <a class="listing" href="detail.html?id=${r.id}">
+      <div class="listing-media">${mediaHtml(r)}<span class="tag tag-${isRent(r.request) ? "rent" : "sale"}">${esc(REQUESTS[r.request] || "Tin đăng")}</span></div>
+      <div class="listing-body">
+        <div class="listing-price">${listingPrice(r)}</div>
+        <h3>${esc(r.title)}</h3>
+        <p class="listing-place">${esc([r.address, r.district].filter(Boolean).join(", "))}</p>
+        <div class="listing-facts">${facts}</div>
+      </div>
+    </a>`;
+}
+
+
+function noteHtml(html, error) {
+  return `<div class="floor-note${error ? " is-error" : ""}" role="${error ? "alert" : "status"}">${html}</div>`;
+}
+
+function errorHtml(error) {
+  return noteHtml(`<strong>Chưa tải được dữ liệu.</strong> ${esc(error.message)}`, true);
+}
+
+const PRICE_RANGES = {
+  sale: [["0-3000000000", "Đến 3 tỷ"], ["3000000000-5000000000", "3 đến 5 tỷ"], ["5000000000-8000000000", "5 đến 8 tỷ"], ["8000000000-", "Từ 8 tỷ"]],
+  rent: [["0-10000000", "Đến 10 triệu"], ["10000000-15000000", "10 đến 15 triệu"], ["15000000-20000000", "15 đến 20 triệu"], ["20000000-", "Từ 20 triệu"]]
+};
+
+function priceOptions(request) {
+  const list = isRent(+request) && request !== "" ? PRICE_RANGES.rent : PRICE_RANGES.sale;
+  return `<option value="">Mọi mức giá</option>` + list.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+}
+
+$(renderLayout);

@@ -1,0 +1,31 @@
+.staff-login { min-height: 100vh; display: grid; align-items: center; background: var(--bg); }
+.auth-layout {
+  width: min(1050px, 90%); margin: clamp(28px, 5vw, 72px) auto; display: grid;
+  grid-template-columns: 1.03fr 1fr; background: var(--surface); border-radius: 22px;
+  box-shadow: 0 16px 56px #082c2414; overflow: hidden; border: 1px solid var(--border);
+}
+.auth-photo {
+  display: flex; flex-direction: column; justify-content: end; padding: clamp(28px, 3.5vw, 52px);
+  min-height: 540px; color: white; font-weight: 600; letter-spacing: -.04em; font-size: clamp(32px, 3.7vw, 52px); line-height: 1.15;
+  background: linear-gradient(0deg, #052d29f5, #052d29b8 45%, #052d2933), url("../img/apartment-1.jpg") 63% center / cover;
+}
+.staff-login .auth-photo { background-image: linear-gradient(0deg, #052d29f5, #052d29b8 45%, #052d2933), url("../img/office-1.jpg"); }
+.auth-photo em { color: var(--banner-text); font: italic 500 1.08em/1.3 Playfair, Georgia, serif; letter-spacing: -.025em; }
+.auth-panel { align-self: center; padding: clamp(28px, 4vw, 60px); min-width: 0; }
+.auth-head { margin-bottom: 26px; }
+.auth-head h1 { font-size: clamp(25px, 2.15vw, 32px); font-weight: 600; letter-spacing: -.035em; margin: 0 0 10px; color: var(--ink); }
+.auth-head p, .login-back { font-size: 14px; color: var(--muted); margin: 0; }
+.auth-panel label { font-size: 14px; font-weight: 600; }
+.auth-panel .form-control, .auth-panel .btn { min-height: 46px; font-size: 16px; }
+.auth-panel .btn { margin-top: 24px; }
+.auth-panel .nav-tabs { flex-wrap: nowrap; border-color: var(--border); }
+.auth-panel .nav-item { flex: 1; text-align: center; }
+.auth-panel .nav-link { padding: 12px 4px; }
+.login-back { display: block; margin-top: 22px; text-align: center; color: var(--brand); }
+.auth-panel :is(input,button) { scroll-margin-top: 125px; }
+@media (max-width: 800px) {
+  .auth-layout { grid-template-columns: 1fr; max-width: 520px; margin: 22px auto; }
+  .auth-photo { min-height: 148px; padding: 22px; font-size: 30px; background-position: center 55%; }
+  .auth-panel { padding: 26px 20px; }
+  .auth-head { margin-bottom: 16px; }
+}

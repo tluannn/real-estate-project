@@ -1,0 +1,69 @@
+"use strict";
+
+const savedKey = "home24h.saved." + (currentCustomer()?.id ?? "guest");
+const readSaved = () => new Set((localStorage.getItem(savedKey) || "").split(",").filter(id => /^\d+$/.test(id)));
+let saved = readSaved();
+const updateHeart = () => $("#saved i").toggleClass("fas", saved.size > 0).toggleClass("far", !saved.size);
+$(updateHeart);
+window.addEventListener("pageshow", e => {
+  if (!e.persisted) return;
+  saved = readSaved();
+  updateHeart();
+  $(".heart").each(function () {
+    const active = saved.has(this.dataset.id);
+    $(this).attr("aria-pressed", String(active)).find("i").toggleClass("fas", active).toggleClass("far", !active);
+  });
+});
+
+function saveButton(id, title) {
+  const active = saved.has(String(id));
+  return `<button class="heart" data-id="${id}" aria-label="Lưu tin ${esc(title)}" aria-pressed="${active}">
+    <i class="${active ? "fas" : "far"} fa-heart"></i></button>`;
+}
+
+function cardsHtml(list) {
+  return list.map(savedCard).join("");
+}
+
+function savedCard(r) {
+  return `<article>${cardHtml(r)}${saveButton(r.id, r.title)}</article>`;
+}
+
+const emptySaved = noteHtml("Bạn chưa lưu tin nào trên trình duyệt này.");
+$(document).on("click", ".heart", function () {
+  const id = this.dataset.id;
+  const active = !saved.has(id);
+  if (active) saved.add(id);
+  else saved.delete(id);
+  try {
+    localStorage.setItem(savedKey, [...saved].join(","));
+  } catch {
+    if (active) saved.delete(id);
+    else saved.add(id);
+    alert("Không thể lưu tin trên trình duyệt này.");
+    return;
+  }
+  updateHeart();
+  $(`.heart[data-id="${id}"]`).attr("aria-pressed", String(active))
+    .find("i").toggleClass("fas", active).toggleClass("far", !active);
+  if (!active) {
+    $(`#savedList .heart[data-id="${id}"]`).closest("article").remove();
+    if (!saved.size) $("#savedList").html(emptySaved);
+  }
+});
+
+$(document).on("click", "#saved", function () {
+  if (!$("#savedDialog").length) $("body").append(`
+  <dialog id="savedDialog" aria-labelledby="savedTitle">
+    <div class="section-head"><h2 id="savedTitle">Tin đã lưu</h2><form method="dialog"><button class="btn btn-line" aria-label="Đóng">Đóng</button></form></div>
+    <div id="savedList" class="floor" aria-live="polite"></div>
+  </dialog>`);
+  document.getElementById("savedDialog").showModal();
+  $("#savedList").html(saved.size ? "" : emptySaved);
+  for (const id of saved) {
+    const $slot = $('<article>Đang tải…</article>').appendTo("#savedList");
+    api.get("/public/realestates/" + id)
+      .then(r => $slot.replaceWith(savedCard(r)))
+      .catch(e => $slot.html(errorHtml(e) + saveButton(id, id)));
+  }
+});

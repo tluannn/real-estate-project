@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản trị dữ liệu</title>
+  <link rel="icon" href="../favicon.svg?v=2">
+  <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="../vendor/datatables/dataTables.bootstrap4.min.css">
+  <link rel="stylesheet" href="../vendor/select2/select2.min.css">
+  <link rel="stylesheet" href="../vendor/adminlte/adminlte.min.css">
+  <link rel="stylesheet" href="../css/fonts.css?v=5">
+  <link rel="stylesheet" href="css/admin.css?v=7">
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light" id="navbar"></nav>
+  <aside class="main-sidebar sidebar-dark-teal" id="sidebar"></aside>
+  <div class="content-wrapper">
+    <div class="content-header"><div class="container-fluid d-flex justify-content-between align-items-center"><h1 id="title"></h1><button class="btn btn-primary" id="add"><i class="fas fa-plus mr-1"></i>Thêm mới</button></div></div>
+    <section class="content"><div class="container-fluid"><div class="card"><div class="card-body">
+      <div class="row mb-2" id="filters"></div>
+      <table class="table table-hover table-sm w-100" id="table"></table>
+    </div></div></div></section>
+  </div>
+</div>
+
+<div class="modal fade" id="modal" data-backdrop="static" role="dialog" aria-labelledby="formTitle">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable"><form class="modal-content" id="form" novalidate>
+    <div class="modal-header"><h2 class="modal-title h5" id="formTitle"></h2><button type="button" class="close" data-dismiss="modal" aria-label="Đóng">&times;</button></div>
+    <div class="modal-body"><div class="row" id="fields"></div></div>
+    <div class="modal-footer"><div class="text-danger form-error d-none mr-auto" role="alert"></div><button type="button" class="btn btn-default" data-dismiss="modal">Đóng</button><button class="btn btn-primary" id="save">Lưu</button></div>
+  </form></div>
+</div>
+<div class="modal fade" id="deleteModal" role="dialog" aria-labelledby="deleteTitle">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title h5" id="deleteTitle">Xác nhận xoá</h2></div>
+    <div class="modal-body" id="deleteText"></div>
+    <div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">Giữ lại</button><button type="button" class="btn btn-danger" id="confirmDelete">Xoá</button></div>
+  </div></div>
+</div>
+  <script src="../vendor/jquery/jquery.min.js"></script>
+  <script src="../vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="../vendor/adminlte/adminlte.min.js"></script>
+  <script src="../vendor/datatables/jquery.dataTables.min.js"></script>
+  <script src="../vendor/datatables/dataTables.bootstrap4.min.js"></script>
+  <script src="../vendor/select2/select2.min.js"></script>
+  <script src="../vendor/select2/vi.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/admin.js?v=5"></script>
+  <script src="js/entity.js?v=5"></script>
+</body>
+</html>

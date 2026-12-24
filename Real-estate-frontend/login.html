@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập | Home24h</title>
+  <link rel="icon" href="favicon.svg?v=2">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/fonts.css?v=5">
+  <link rel="stylesheet" href="css/site.css?v=6">
+  <link rel="stylesheet" href="css/home.css?v=7">
+  <link rel="stylesheet" href="css/auth.css?v=6">
+</head>
+<body class="market login">
+  <header id="header"></header>
+  <main>
+    <div class="auth-layout">
+      <div class="auth-photo" aria-hidden="true">Tìm một nơi<br><em>để gọi là nhà.</em></div>
+      <div class="auth-panel">
+      <div class="auth-head">
+        <h1>Tài khoản của bạn</h1>
+        <p>Đăng nhập để đăng tin và theo dõi lịch hẹn xem nhà.</p>
+      </div>
+      <div class="notice notice-info d-none mb-3" id="loginNotice" role="status"></div>
+      <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#loginTab" role="tab" aria-controls="loginTab" aria-selected="true">Đăng nhập</a></li>
+        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#registerTab" role="tab" aria-controls="registerTab" aria-selected="false">Đăng ký</a></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane active" id="loginTab" role="tabpanel">
+          <form id="loginForm" novalidate>
+            <div class="form-group"><label for="username">Số điện thoại hoặc email</label><input class="form-control" id="username" name="username" autocomplete="username"></div>
+            <div class="form-group"><label for="password">Mật khẩu</label><input type="password" class="form-control" id="password" name="password" autocomplete="current-password"></div>
+            <div class="notice notice-error form-error d-none mb-3" role="alert"></div>
+            <button class="btn btn-accent btn-block">Đăng nhập</button>
+          </form>
+        </div>
+        <div class="tab-pane" id="registerTab" role="tabpanel">
+          <form id="registerForm" novalidate>
+            <div class="form-group"><label for="fullName">Họ tên</label><input class="form-control" id="fullName" name="fullName" autocomplete="name"></div>
+            <div class="form-group"><label for="mobile">Số điện thoại</label><input class="form-control" id="mobile" name="mobile" inputmode="tel" autocomplete="tel"></div>
+            <div class="form-group"><label for="email">Email (không bắt buộc)</label><input type="email" class="form-control" id="email" name="email" autocomplete="email"></div>
+            <div class="form-group"><label for="newPassword">Mật khẩu (ít nhất 6 ký tự)</label><input type="password" class="form-control" id="newPassword" name="password" autocomplete="new-password"></div>
+            <div class="notice notice-error form-error d-none mb-3" role="alert"></div>
+            <button class="btn btn-accent btn-block">Tạo tài khoản</button>
+          </form>
+        </div>
+      </div>
+    </div></div>
+  </main>
+  <footer id="footer"></footer>
+
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/site.js?v=4"></script>
+  <script src="js/saved.js"></script>
+  <script src="js/login.js?v=5"></script>
+</body>
+</html>

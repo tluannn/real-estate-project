@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng tin | Home24h</title>
+  <link rel="icon" href="favicon.svg?v=2">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/fonts.css?v=5">
+  <link rel="stylesheet" href="css/site.css?v=6">
+  <link rel="stylesheet" href="css/home.css?v=7">
+</head>
+<body class="market post">
+  <header id="header"></header>
+  <main>
+    <div class="page-head"><div class="container"><h1 id="postTitle">Đăng tin</h1><p>Tin hiện lên trang sau khi nhân viên duyệt.</p></div></div>
+    <div class="container"><form class="form-sheet" id="postForm" novalidate>
+      <fieldset><legend><i class="far fa-file-alt"></i> Thông tin cơ bản</legend>
+      <div class="form-group"><label for="title">Tiêu đề</label><input class="form-control" id="title" name="title" maxlength="200" placeholder="Ví dụ: Bán căn hộ 75 m²"></div>
+      <div class="form-row">
+        <div class="form-group col-sm-6"><label for="request">Nhu cầu</label><select class="custom-select" id="request" name="request"></select></div>
+        <div class="form-group col-sm-6"><label for="type">Loại</label><select class="custom-select" id="type" name="type"></select></div>
+      </div>
+      </fieldset>
+      <fieldset><legend><i class="fas fa-map-marker-alt"></i> Vị trí</legend>
+      <div class="form-row">
+        <div class="form-group col-md-4"><label for="provinceId">Tỉnh/thành</label><select class="custom-select" id="provinceId" name="provinceId"></select></div>
+        <div class="form-group col-md-4"><label for="districtId">Quận/huyện</label><select class="custom-select" id="districtId" name="districtId"></select></div>
+        <div class="form-group col-md-4"><label for="wardsId">Phường/xã (không bắt buộc)</label><select class="custom-select" id="wardsId" name="wardsId"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-8"><label for="address">Địa chỉ</label><input class="form-control" id="address" name="address" maxlength="500"></div>
+        <div class="form-group col-md-4"><label for="projectId">Dự án (nếu có)</label><select class="custom-select" id="projectId" name="projectId"></select></div>
+      </div>
+      </fieldset>
+      <fieldset><legend><i class="fas fa-home"></i> Giá và đặc điểm</legend>
+      <div class="form-row">
+        <div class="form-group col-6 col-md-4"><label for="amount" id="amountLabel">Giá bán (đồng)</label><input type="number" min="0" class="form-control" id="amount" name="amount"><small class="form-text" id="amountText"></small></div>
+        <div class="form-group col-6 col-md-4"><label for="acreage">Diện tích (m²)</label><input type="number" min="0" step="0.01" class="form-control" id="acreage" name="acreage"></div>
+        <div class="form-group col-6 col-md-4"><label for="direction">Hướng</label><select class="custom-select" id="direction" name="direction"></select></div>
+        <div class="form-group col-6 col-md-4"><label for="bedroom">Phòng ngủ</label><input type="number" min="0" class="form-control" id="bedroom" name="bedroom"></div>
+        <div class="form-group col-6 col-md-4"><label for="bath">Phòng vệ sinh</label><input type="number" min="0" class="form-control" id="bath" name="bath"></div>
+        <div class="form-group col-6 col-md-4"><label for="furnitureType">Nội thất</label><select class="custom-select" id="furnitureType" name="furnitureType"></select></div>
+      </div>
+      </fieldset>
+      <fieldset><legend><i class="far fa-images"></i> Mô tả và hình ảnh</legend>
+      <div class="form-group"><label for="description">Mô tả</label><textarea class="form-control" id="description" name="description" rows="5" maxlength="2000"></textarea></div>
+      <div class="form-group"><label for="files">Ảnh (JPG, PNG, mỗi ảnh tối đa 5 MB)</label><input type="file" class="form-control-file" id="files" accept="image/jpeg,image/png,image/gif" multiple><div class="photo-list" id="photos"></div></div>
+      </fieldset>
+      <div class="notice notice-error form-error d-none mb-3" role="alert"></div>
+      <div class="post-actions"><a href="account.html">Về tài khoản</a><button class="btn btn-accent btn-lg">Gửi tin</button></div>
+    </form></div>
+  </main>
+  <footer id="footer"></footer>
+
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/site.js?v=4"></script>
+  <script src="js/saved.js"></script>
+  <script src="js/post.js?v=5"></script>
+</body>
+</html>

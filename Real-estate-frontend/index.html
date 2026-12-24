@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home24h: mua bán, cho thuê bất động sản</title>
+  <link rel="icon" href="favicon.svg?v=2">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/fonts.css?v=5">
+  <link rel="stylesheet" href="css/site.css?v=6">
+  <link rel="stylesheet" href="css/home.css?v=7">
+</head>
+<body class="market">
+  <header id="header"></header>
+  <main>
+    <section class="hero">
+      <img id="scene" src="img/apartment-1.jpg" alt="" fetchpriority="high">
+      <div class="container intro">
+        <h1>Tìm một nơi<br><em>để gọi là nhà.</em></h1>
+        <p id="heroLead">Khám phá nhà đất đang bán và cho thuê.</p>
+        <div class="slides">
+          <span id="counter" aria-live="polite">01</span><span class="bar"></span>03
+          <button type="button" aria-label="Ảnh trước" data-step="-1">←</button>
+          <button type="button" aria-label="Ảnh tiếp" data-step="1">→</button>
+        </div>
+      </div>
+    </section>
+    <form class="container" id="searchForm" action="listings.html">
+      <div class="search-tabs" role="radiogroup" aria-label="Nhu cầu">
+        <label><input type="radio" name="request" value="0" checked><span>Mua nhà</span></label>
+        <label><input type="radio" name="request" value="3"><span>Thuê nhà</span></label>
+      </div>
+      <div class="fields">
+        <label><i class="fas fa-map-marker-alt"></i>Từ khoá
+          <input id="keyword" name="keyword" placeholder="Dự án, địa chỉ">
+        </label>
+        <label><i class="far fa-building"></i>Loại nhà đất
+          <select id="type" name="type"></select>
+        </label>
+        <label><i class="fas fa-city"></i>Dự án
+          <select id="projectId" name="projectId"><option value="">Mọi dự án</option></select>
+        </label>
+        <label><i class="fas fa-wallet"></i>Mức giá
+          <select id="price" name="price"></select>
+        </label>
+        <button class="btn btn-accent"><i class="fas fa-search"></i> Tìm kiếm</button>
+      </div>
+    </form>
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><h2>Tin bán mới nhất</h2><a href="listings.html?request=0">Xem <span id="saleCount">tất cả</span> tin bán</a></div>
+        <div class="floor" id="saleList"></div>
+      </div>
+    </section>
+    <section class="section section-soft" id="projects">
+      <div class="container">
+        <div class="section-head"><h2>Khám phá theo dự án</h2></div>
+        <div class="floor" id="projectPhotos"></div>
+        <div class="project-list" id="projectList"></div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><h2>Tin cho thuê mới nhất</h2><a href="listings.html?request=3">Xem <span id="rentCount">tất cả</span> tin cho thuê</a></div>
+        <div class="floor" id="rentList"></div>
+      </div>
+    </section>
+    <section class="section section-soft">
+      <div class="container post-band">
+        <div><h2 class="h4">Bạn có nhà muốn bán hoặc cho thuê?</h2><p>Tạo tài khoản, điền thông tin và gửi ảnh. Tin hiện lên trang sau khi nhân viên duyệt.</p></div>
+        <a class="btn btn-accent btn-lg" href="post.html">Đăng tin</a>
+      </div>
+    </section>
+  </main>
+  <footer id="footer"></footer>
+
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/site.js?v=4"></script>
+  <script src="js/saved.js"></script>
+  <script src="js/home.js?v=4"></script>
+</body>
+</html>

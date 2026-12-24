@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản | Home24h</title>
+  <link rel="icon" href="favicon.svg?v=2">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/fonts.css?v=5">
+  <link rel="stylesheet" href="css/site.css?v=6">
+  <link rel="stylesheet" href="css/home.css?v=7">
+</head>
+<body class="market account">
+  <header id="header"></header>
+  <main>
+    <div class="page-head"><div class="container"><h1>Tài khoản của tôi</h1><p id="who"></p></div></div>
+    <div class="container">
+      <div class="section-head"><h2 class="h4 mb-0">Đơn đã đặt</h2></div>
+      <div class="table-sheet table-responsive" tabindex="0"><table class="table"><thead><tr><th>Mã</th><th>Tin đăng</th><th>Yêu cầu</th><th>Ngày hẹn</th><th>Ngày gửi</th><th>Trạng thái</th><th class="text-right">Thao tác</th></tr></thead><tbody id="orders"></tbody></table></div>
+      <div class="section-head"><h2 class="h4 mb-0">Tin đã đăng</h2><a class="btn btn-accent" href="post.html">Đăng tin mới</a></div>
+      <div class="table-sheet table-responsive" tabindex="0"><table class="table"><thead><tr><th>Mã</th><th>Tiêu đề</th><th>Giá</th><th>Ngày đăng</th><th>Trạng thái</th><th class="text-right">Thao tác</th></tr></thead><tbody id="listings"></tbody></table></div>
+      <div class="notice notice-error d-none" id="accountError" role="alert"></div>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/site.js?v=4"></script>
+  <script src="js/saved.js"></script>
+  <script src="js/account.js?v=5"></script>
+</body>
+</html>
