@@ -25,7 +25,7 @@ $(function () {
     const both = r.price > 0 && r.priceRent > 0;
     const perM2 = !isRent(r.request) && r.price > 0 && r.acreage > 0 ? `<span class="text-muted ml-2">khoảng ${formatMoney(Math.round(r.price / r.acreage / 1e5) * 1e5)}/m²</span>` : "";
     const mapQuery = r.lat ? `${r.lat},${r.lng}` : [r.project, r.street, r.ward, r.district, r.province].filter(Boolean).join(", ");
-    const photos = photosOf(r.photo);
+    const photos = listingPhotos(r);
 
     const from = document.referrer && new URL(document.referrer);
     const fromList = from && from.origin === location.origin && from.pathname === new URL("listings.html", location.href).pathname;
@@ -45,12 +45,12 @@ $(function () {
       <div class="row">
         <div class="col-lg-8">
           <div class="photo-wrap">
-            <button class="gallery-main" id="mainPhoto" aria-label="Phóng to ảnh" aria-haspopup="dialog">${mediaHtml(r)}</button>
+            <button class="gallery-main" id="mainPhoto" aria-label="Phóng to ảnh" aria-haspopup="dialog">${mediaHtml(r, photos[0])}</button>
             <span class="tag">${esc(REQUESTS[r.request])}</span>
             ${saveButton(r.id, r.title)}
             <span class="zoom" aria-hidden="true"><i class="fas fa-expand"></i></span>
           </div>
-          ${photos.length > 1 ? `<div class="thumbs">${photos.map((p, i) => `<button type="button" class="${i ? "" : "active"}" aria-pressed="${i === 0}" data-photo="${esc(p)}" aria-label="Ảnh ${i + 1}">${mediaHtml(r, p)}</button>`).join("")}</div>` : ""}
+          ${photos.length > 1 ? `<div class="thumbs">${photos.map((p, i) => `<button type="button" class="${i ? "" : "active"}" aria-pressed="${i === 0}" data-photo="${i}" aria-label="Ảnh ${i + 1}">${mediaHtml(r, p)}</button>`).join("")}</div>` : ""}
           <button class="btn btn-accent btn-block d-lg-none mt-3" id="goOrder">Đặt lịch hoặc gửi yêu cầu ↓</button>
           <section class="sheet"><h2>Thông tin bất động sản</h2>
             <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>
@@ -75,7 +75,7 @@ $(function () {
     });
     $(".thumbs").on("click", "button", function () {
       $(this).addClass("active").attr("aria-pressed", "true").siblings().removeClass("active").attr("aria-pressed", "false");
-      $("#mainPhoto").html(mediaHtml(r, this.dataset.photo));
+      $("#mainPhoto").html(mediaHtml(r, photos[this.dataset.photo]));
     });
     initOrder(r);
     $("#goOrder").on("click", () => {

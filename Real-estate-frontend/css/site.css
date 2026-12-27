@@ -87,20 +87,6 @@ input[type=checkbox], input[type=radio] { accent-color: var(--brand); }
 .section-soft { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 
 /* Dự án nổi bật */
-.project-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .85rem; }
-.project-list a {
-  display: flex; justify-content: space-between; align-items: center; gap: .75rem;
-  padding: .9rem 1.1rem; border: 1px solid var(--border); border-radius: 10px;
-  font-weight: 600; font-size: var(--t14); color: var(--ink); background: var(--bg);
-  transition: border-color .15s, background-color .15s, box-shadow .15s, transform .15s;
-  min-width: 0;
-}
-.project-list a:hover { background: var(--surface); border-color: var(--brand); color: var(--brand-deep); text-decoration: none; box-shadow: var(--shadow-sm); transform: translateY(-1px); }
-.project-list small {
-  color: var(--brand-deep); background: var(--brand-soft); border: 1px solid var(--brand-border);
-  font-weight: 600; font-size: var(--t12); padding: .15rem .55rem; border-radius: 999px;
-  white-space: nowrap; flex: none; font-variant-numeric: tabular-nums;
-}
 .post-band {
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;
   background: var(--brand-soft); border: 1px solid var(--brand-border); border-radius: var(--radius-lg); padding: 2rem 2.25rem;

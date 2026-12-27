@@ -31,10 +31,25 @@ const assert = require("node:assert/strict");
     await p.waitForSelector("#orderForm");
     assert.equal(await p.getAttribute(".photo-wrap .heart", "aria-pressed"), "true");
     await p.click(".photo-wrap .heart");
+    const gallery = p.locator(".thumbs img");
+    const sources = await gallery.evaluateAll(images => images.map(img => img.src));
+    assert.equal(new Set(sources).size, 3);
+    assert.equal(await p.locator("#mainPhoto img").getAttribute("src"), new URL(sources[0]).pathname.slice(1));
+    await p.click(".thumbs button:nth-child(2)");
+    assert.equal(await p.locator("#mainPhoto img").evaluate(img => img.src), sources[1]);
     await p.click("#mainPhoto");
     await p.waitForSelector("#viewer[open] img");
     await p.keyboard.press("Escape");
     await p.waitForSelector("#similar .listing");
+    await p.setViewportSize({ width: 1280, height: 800 });
+    await p.evaluate(() => document.fonts.ready);
+    for (const offset of [50, 220]) {
+      const top = await p.evaluate(offset => {
+        scrollBy(0, document.querySelector("#orderBox").getBoundingClientRect().top + offset);
+        return document.querySelector("#orderForm").getBoundingClientRect().top;
+      }, offset);
+      assert.equal(top, 96);
+    }
     await p.setViewportSize({ width: 390, height: 844 });
     await p.click("#goOrder");
     await p.click("#orderForm button");

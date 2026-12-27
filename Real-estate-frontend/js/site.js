@@ -87,14 +87,26 @@ function samplePhoto(id, type) {
   return list[Math.abs(+id || 0) % list.length];
 }
 
-function drawnHtml(r) {
-  return `<div class="drawn"><img src="${samplePhoto(r.id, r.type)}" alt="${esc(r.title || "Ảnh minh hoạ bất động sản")}" loading="lazy"><span class="drawn-note">Ảnh minh hoạ</span></div>`;
+function listingPhotos(r) {
+  const uploads = photosOf(r.photo);
+  const gallery = LISTING_GALLERIES[r.id];
+  // Tin nhập từ dữ liệu mẫu có danh sách tên tệp cũ nhưng không có các tệp tương ứng.
+  if (uploads.length && !(r.id === 1344 && r.photo === LEGACY_PHOTOS)) {
+    return uploads.map(name => ({ src: photoUrl(name) }));
+  }
+  if (gallery && gallery[0] === r.projectId && r.type === 2) {
+    return gallery.slice(1).map(key => ({ src: "img/listings/" + key + ".webp", sample: true }));
+  }
+  return [{ src: samplePhoto(r.id, r.type), sample: true }];
 }
 
-/** Ảnh thật nếu mở được, nếu không thì dùng ảnh minh hoạ theo loại bất động sản. */
-function mediaHtml(r, name) {
-  const photo = name || photosOf(r.photo)[0];
-  return photo ? `<img src="${photoUrl(photo)}" alt="${esc(r.title)}" loading="lazy" data-fallback="${r.id}" data-type="${r.type}">` : drawnHtml(r);
+function drawnHtml(r, src = samplePhoto(r.id, r.type)) {
+  return `<div class="drawn"><img src="${esc(src)}" alt="${esc(r.title || "Ảnh minh hoạ bất động sản")}" loading="lazy"><span class="drawn-note">Ảnh minh hoạ</span></div>`;
+}
+
+function mediaHtml(r, photo = listingPhotos(r)[0]) {
+  if (photo.sample) return drawnHtml(r, photo.src);
+  return `<img src="${esc(photo.src)}" alt="${esc(r.title)}" loading="lazy" data-fallback="${r.id}" data-type="${r.type}">`;
 }
 
 // Sự kiện error của ảnh không nổi bọt nên phải bắt ở pha capture

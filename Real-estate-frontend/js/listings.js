@@ -1,6 +1,14 @@
 "use strict";
 /* Trang danh mục. Bộ lọc nằm trên URL, nhờ vậy có thể gửi link và bấm nút Back. */
 $(function () {
+  function updateHeading(request) {
+    const titles = { 0: "Nhà đất bán", 2: "Tin cần mua", 3: "Nhà đất cho thuê", 4: "Tin cần thuê" };
+    const title = Object.hasOwn(titles, request) ? titles[request] : "Tất cả nhà đất";
+    $("#heading").text(title);
+    document.title = title + " | Home24h";
+  }
+  updateHeading(readUrl().request);
+
   const SIZE = 12;
   const $form = $("#filters");
   const FIELDS = ["keyword", "request", "type", "provinceId", "districtId", "projectId", "price", "acreage", "bedroom", "direction"];
@@ -56,6 +64,7 @@ $(function () {
   /** Đưa giá trị trên URL vào form rồi tải tin. */
   function applyUrl() {
     const p = readUrl();
+    updateHeading(p.request);
     renderLayout();
     updateHeart();
     $("#price").html(priceOptions(p.request || ""));
@@ -87,15 +96,12 @@ $(function () {
       keyword: p.keyword, request: p.request, type: p.type, provinceId: p.provinceId, districtId: p.districtId,
       projectId: p.projectId, bedroom: p.bedroom, direction: p.direction, sort: p.sort,
       minPrice, maxPrice, minAcreage, maxAcreage, page, size: SIZE
-    }).then(r => ticket === latest && render(r, p))
+    }).then(r => ticket === latest && render(r))
       .catch(e => { if (ticket === latest) { $("#list").html(errorHtml(e)); $("#summary, #range").text(""); $("#pages").empty(); } })
       .always(() => ticket === latest && $("#list").removeClass("is-loading").attr("aria-busy", "false"));
   }
 
-  function render(r, p) {
-    const title = { 0: "Nhà đất bán", 2: "Tin cần mua", 3: "Nhà đất cho thuê", 4: "Tin cần thuê" }[p.request] || "Tất cả nhà đất";
-    $("#heading").text(title);
-    document.title = title + " | Home24h";
+  function render(r) {
     $("#summary").text(`${numberVi.format(r.totalElements)} tin phù hợp`);
     $("#range").text(r.content.length ? `Hiển thị ${r.page * r.size + 1}–${r.page * r.size + r.content.length} trong ${numberVi.format(r.totalElements)} tin` : "");
     $("#list").html(r.content.length ? cardsHtml(r.content)

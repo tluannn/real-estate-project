@@ -3,7 +3,7 @@
   background: var(--banner-overlay), url("../img/apartment-3.jpg") center 56% / cover;
   padding: 36px 0 80px;
 }
-.catalog-head h1 { font: italic 500 clamp(40px, 4vw, 58px)/1.24 Playfair, Georgia, serif; color: var(--banner-text); margin: 0; }
+.catalog-head h1 { min-height: 1lh; font: italic 500 clamp(40px, 4vw, 58px)/1.24 Playfair, Georgia, serif; color: var(--banner-text); margin: 0; }
 .catalog-head p { margin: 10px 0 0; }
 #filters { scroll-margin-top: 115px; position: relative; top: auto; margin: -48px 0 24px; padding: 22px 26px; box-shadow: 0 12px 32px #142c2810; border: none; }
 .primary-filters, .more-filters { display: grid; gap: 16px; grid-template-columns: 1.4fr 1fr 1.1fr 1fr auto auto; align-items: end; }
@@ -45,12 +45,20 @@
 #fullPhoto img { display: block; width: 92vw; height: 86vh; object-fit: contain; }
 .sheet, #orderForm { border-color: var(--border); box-shadow: 0 6px 22px #132e2709; }
 .sheet h2, #orderForm h2 { font-size: 21px; font-weight: 600; }
-#orderForm { top: 96px; scroll-margin-top: 122px; border-top: 4px solid var(--brand); }
+#orderForm { position: sticky; top: 96px; scroll-margin-top: 122px; border-top: 4px solid var(--brand); }
 #orderForm .form-group { margin-bottom: 12px; }
 #orderForm .btn { padding: 12px; }
 #orderForm input, #orderForm select, #orderForm textarea { scroll-margin-top: 130px; }
 @media (min-width: 992px) and (min-height: 681px) {
+  /* Tận dụng khoảng trống bên phải tiêu đề Tin tương tự, chừa khoảng cách trước các thẻ. */
+  #detail:has(#similar .section-head) #orderBox { margin-bottom: -5rem; }
   #orderForm { max-height: calc(100vh - 112px); overflow-y: auto; }
+}
+@media (min-width: 992px) and (min-height: 681px) and (max-height: 830px) {
+  #orderForm { padding-block: 16px; }
+  #orderForm h2 { margin-bottom: 10px; }
+  #orderForm .form-group { margin-bottom: 8px; }
+  #orderForm label { margin-bottom: 3px; }
 }
 @media (max-height: 680px) { #orderForm { position: static; } }
 @media (max-width: 1150px) {

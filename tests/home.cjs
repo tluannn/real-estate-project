@@ -18,11 +18,26 @@ const assert = require("node:assert/strict");
       assert.equal(await p.textContent("#" + name + "Count"), String(stats.byRequest[request]));
       assert.equal(await p.locator("#" + name + "List .listing").count(), Math.min(6, stats.byRequest[request]));
     }
-    assert.equal(await p.locator("#projects a").count(), stats.projects.length);
+    assert.equal(await p.locator("#projectPhotos a").count(), stats.projects.length);
+    assert.equal(await p.locator("#projectList").count(), 0);
+    const photos = await p.locator("#projectPhotos img").evaluateAll(images => images.map(img => img.src));
+    assert.equal(new Set(photos).size, stats.projects.length);
     for (const width of [320, 390, 768, 992, 1024, 1440]) {
       await p.setViewportSize({width, height: 900});
       assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
-      await p.click('[data-step="1"]');
+      await p.click('.slides button:nth-child(2)');
+      assert.equal(await p.getAttribute('.slides button:nth-child(2)', 'aria-current'), 'true');
+    }
+    for (const [dx, expected] of [[-5, 2], [-80, 3], [-80, 1], [80, 3]]) {
+      await p.waitForFunction(() => document.querySelector(".hero").getAnimations({subtree: true}).length === 0);
+      await p.mouse.move(600, 210);
+      await p.mouse.down();
+      await p.mouse.move(600 + dx, 210, {steps: 5});
+      const photo = await p.locator(".hero img.is-current").boundingBox();
+      assert.equal(Math.round(photo.x), dx);
+      await p.mouse.up();
+      assert.equal(await p.locator('.slides [aria-current="true"]').count(), 1);
+      assert.equal(await p.getAttribute('.slides button:nth-child(' + expected + ')', 'aria-current'), 'true');
     }
     await p.click("#saleList .heart");
     await p.reload();
@@ -33,6 +48,12 @@ const assert = require("node:assert/strict");
     await p.click("#saleList .listing");
     await p.waitForSelector("#detail h1");
     await p.goto(home);
+    await p.waitForSelector("#projectDots button");
+    assert.equal(await p.locator("#projectDots button").count(), Math.ceil(stats.projects.length / 3));
+    await p.click("#projectDots button:last-child");
+    assert.equal(await p.locator("#projectPhotos a:not([inert])").last().getAttribute("href"),
+      "listings.html?projectId=" + stats.projects.at(-1).id);
+    await p.click("#projectDots button:first-child");
     await p.click("#projectPhotos a");
     await p.waitForSelector("#list .listing");
     assert.equal(await p.inputValue("#projectId"), String(stats.projects[0].id));
