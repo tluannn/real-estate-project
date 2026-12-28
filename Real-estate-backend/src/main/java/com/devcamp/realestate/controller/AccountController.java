@@ -2,10 +2,13 @@ package com.devcamp.realestate.controller;
 
 import com.devcamp.realestate.dto.ListingCard;
 import com.devcamp.realestate.dto.ListingRequest;
+import com.devcamp.realestate.dto.OrderRequest;
 import com.devcamp.realestate.entity.Order;
 import com.devcamp.realestate.security.CurrentUser;
+import com.devcamp.realestate.service.ListingMapper;
 import com.devcamp.realestate.service.ListingService;
 import com.devcamp.realestate.service.OrderService;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -33,6 +36,12 @@ public class AccountController {
         return listings.mine(user.id());
     }
 
+    @GetMapping("/listings/{id}")
+    @Operation(summary = "Chi tiết tin của tôi")
+    public ListingCard myListing(@PathVariable Integer id, @AuthenticationPrincipal CurrentUser user) {
+        return listings.myListing(id, user.id());
+    }
+
     @PostMapping("/listings")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Đăng tin, chờ quản trị duyệt")
@@ -54,13 +63,25 @@ public class AccountController {
         listings.hide(id, user.id());
     }
 
+    public record CustomerOrder(@JsonUnwrapped Order order, String listingTitle) {}
+
     @GetMapping("/orders")
     @Operation(summary = "Đơn đặt của tôi")
-    public List<Order> myOrders(@AuthenticationPrincipal CurrentUser user) {
-        // Ghi chú nội bộ của nhân viên không gửi cho khách
-        List<Order> list = orders.mine(user.id());
-        list.forEach(o -> o.setNote(null));
-        return list;
+    public List<CustomerOrder> myOrders(@AuthenticationPrincipal CurrentUser user) {
+        return orders.mine(user.id()).stream().map(o -> {
+            o.setNote(null);
+            o.setHandledBy(null);
+            var listing = o.getRealEstate();
+            return new CustomerOrder(o, listing == null ? null : ListingMapper.titleOf(listing, listing.getProject()));
+        }).toList();
+    }
+
+    @PutMapping("/orders/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Sửa đơn mới của tôi")
+    public void editOrder(@PathVariable Integer id, @Valid @RequestBody OrderRequest req,
+                          @AuthenticationPrincipal CurrentUser user) {
+        orders.edit(id, user.id(), req);
     }
 
     @PutMapping("/orders/{id}/cancel")

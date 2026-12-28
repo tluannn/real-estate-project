@@ -21,7 +21,7 @@ function renderShell(active) {
   $("#navbar").html(`
     <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="Thu gọn menu"><i class="fas fa-bars"></i></a></li>
       <li class="nav-item d-none d-sm-block"><a class="nav-link" href="../index.html"><i class="fas fa-external-link-alt mr-1"></i> Trang khách hàng</a></li></ul>
-    <ul class="navbar-nav ml-auto align-items-center"><li class="nav-item mr-2">${esc(me.name)} <span class="badge badge-${isAdmin ? "info" : "secondary"}">${isAdmin ? "Quản trị viên" : "Nhân viên"}</span></li>
+    <ul class="navbar-nav ml-auto align-items-center"><li class="nav-item mr-2">${esc(me.name)} <span class="badge badge-${isAdmin ? "info" : "secondary"}">${isAdmin ? "Quản trị viên (ADMIN)" : "HomeSeller (Nhân viên)"}</span></li>
       <li class="nav-item"><button class="btn btn-sm btn-outline-secondary" id="logout">Đăng xuất</button></li></ul>`);
   $("#sidebar").html(`
     <a href="index.html" class="brand-link"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">Home<span>24h</span> <small>Quản trị</small></span></a>

@@ -82,7 +82,7 @@ function createApi(storageKey, onUnauthorized) {
     }).catch(xhr => {
       const error = {
         status: xhr.status,
-        message: xhr.responseJSON?.message || (xhr.status ? "Máy chủ gặp lỗi " + xhr.status : "Không kết nối được máy chủ. Hãy kiểm tra backend đã chạy chưa."),
+        message: xhr.responseJSON?.message || (xhr.status ? "Máy chủ gặp lỗi " + xhr.status : "Không kết nối được máy chủ. Vui lòng thử lại sau."),
         errors: xhr.responseJSON?.errors || {}
       };
       if (xhr.status === 401 && token) {

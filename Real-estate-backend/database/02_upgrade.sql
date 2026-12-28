@@ -15,8 +15,9 @@ ALTER TABLE `customers`
   MODIFY `email` varchar(150) DEFAULT NULL,
   ADD COLUMN `password` varchar(255) DEFAULT NULL COMMENT 'Mật khẩu đã mã hoá BCrypt; NULL = chưa có tài khoản';
 
--- 3. realestate: trạng thái duyệt tin và chỉ mục cho màn hình tìm kiếm
+-- 3. realestate: trạng thái duyệt tin, chỉ mục cho màn hình tìm kiếm; price_rent gốc là int, tràn ở 2,14 tỷ
 ALTER TABLE `realestate`
+  MODIFY `price_rent` bigint(20) DEFAULT NULL COMMENT 'giá cho thuê',
   ADD COLUMN `status` tinyint(4) NOT NULL DEFAULT 1 COMMENT '0.Chờ duyệt 1.Đang hiển thị 2.Từ chối 3.Đã giao dịch 4.Đã ẩn',
   ADD KEY `idx_re_search` (`status`, `request`, `type`),
   ADD KEY `idx_re_district` (`district_id`),

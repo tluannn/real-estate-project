@@ -1,12 +1,18 @@
 package com.devcamp.realestate.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 /** Quận/huyện (bảng district). */
 @Entity
@@ -28,6 +34,23 @@ public class District implements BaseEntity {
 
     @Column(name = "_province_id")
     private Integer provinceId;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "_province_id", insertable = false, updatable = false)
+    private Province province;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "district", fetch = FetchType.LAZY)
+    private List<Ward> wards;
+
+    public Province getProvince() {
+        return province;
+    }
+
+    public List<Ward> getWards() {
+        return wards;
+    }
 
     public Integer getId() {
         return id;

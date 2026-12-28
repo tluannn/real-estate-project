@@ -1,14 +1,19 @@
 package com.devcamp.realestate.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.util.List;
 
 /** Dự án (bảng project). */
 @Entity
@@ -20,7 +25,7 @@ public class Project implements BaseEntity {
     @Column(name = "id")
     private Integer id;
 
-    @Size(max = 200)
+    @Size(max = 200, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "_name", length = 200)
     private String name;
 
@@ -36,7 +41,7 @@ public class Project implements BaseEntity {
     @Column(name = "_street_id")
     private Integer streetId;
 
-    @Size(max = 1000)
+    @Size(max = 1000, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "address", length = 1000)
     private String address;
 
@@ -52,22 +57,24 @@ public class Project implements BaseEntity {
     @Column(name = "construct_area")
     private BigDecimal constructArea;
 
+    @Min(value = 0, message = "Số block không được âm")
     @Column(name = "num_block")
     private Integer numBlock;
 
-    @Size(max = 500)
+    @Size(max = 500, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "num_floors", length = 500)
     private String numFloors;
 
-    @NotNull
+    @NotNull(message = "Vui lòng nhập số căn hộ")
+    @Min(value = 0, message = "Số căn hộ không được âm")
     @Column(name = "num_apartment")
     private Integer numApartment = 0;
 
-    @Size(max = 500)
+    @Size(max = 500, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "apartmentt_area", length = 500)
     private String apartmentArea;
 
-    @NotNull
+    @NotNull(message = "Vui lòng chọn chủ đầu tư")
     @Column(name = "investor")
     private Integer investor = 0;
 
@@ -77,17 +84,17 @@ public class Project implements BaseEntity {
     @Column(name = "`design unit`")
     private Integer designUnit;
 
-    @Size(max = 1000)
-    @NotNull
+    @Size(max = 1000, message = "Chỉ được nhập tối đa {max} ký tự")
+    @NotNull(message = "Vui lòng nhập tiện ích")
     @Column(name = "utilities", length = 1000)
     private String utilities = "";
 
-    @Size(max = 1000)
-    @NotNull
+    @Size(max = 1000, message = "Chỉ được nhập tối đa {max} ký tự")
+    @NotNull(message = "Vui lòng nhập liên kết vùng")
     @Column(name = "region_link", length = 1000)
     private String regionLink = "";
 
-    @Size(max = 5000)
+    @Size(max = 5000, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "photo", length = 5000)
     private String photo;
 
@@ -96,6 +103,14 @@ public class Project implements BaseEntity {
 
     @Column(name = "_lng")
     private Double lng;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY)
+    private List<RealEstate> realEstates;
+
+    public List<RealEstate> getRealEstates() {
+        return realEstates;
+    }
 
     public Integer getId() {
         return id;

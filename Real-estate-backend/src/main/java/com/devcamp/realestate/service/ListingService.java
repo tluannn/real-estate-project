@@ -68,12 +68,15 @@ public class ListingService {
         return mapper.toCards(realEstates.findByCustomerIdOrderByIdDesc(customerId));
     }
 
-    /** Tin khách đăng luôn ở trạng thái chờ duyệt. */
+    public ListingCard myListing(Integer id, Integer customerId) {
+        return mapper.toCard(owned(id, customerId));
+    }
+
+    /** Tin khách đăng luôn ở trạng thái chờ duyệt; create_by chỉ dành cho nhân viên. */
     public ListingCard create(ListingRequest req, Integer customerId) {
         RealEstate r = new RealEstate();
         r.setCustomerId(customerId);
-        r.setCreateBy(customerId);
-        return apply(r, req, customerId);
+        return apply(r, req);
     }
 
     /** Sửa tin thì phải duyệt lại, tránh sửa nội dung sau khi đã được duyệt. */
@@ -82,7 +85,7 @@ public class ListingService {
         if (r.getStatus() == SOLD) {
             throw ApiException.conflict("Tin đã giao dịch, không sửa được nữa");
         }
-        return apply(r, req, customerId);
+        return apply(r, req);
     }
 
     /** Khách không xoá hẳn tin, chỉ ẩn đi để giữ lịch sử đơn đặt. */
@@ -101,7 +104,7 @@ public class ListingService {
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy tin của bạn"));
     }
 
-    private ListingCard apply(RealEstate r, ListingRequest q, Integer customerId) {
+    private ListingCard apply(RealEstate r, ListingRequest q) {
         validate(q);
         r.setTitle(q.title().trim());
         r.setType(q.type());
@@ -120,7 +123,6 @@ public class ListingService {
         r.setFurnitureType(q.furnitureType());
         r.setDescription(q.description());
         r.setPhoto(q.photo() == null ? "" : q.photo());
-        r.setUpdateBy(customerId);
         r.setStatus(PENDING);
         return mapper.toCard(realEstates.save(r));
     }
@@ -147,20 +149,50 @@ public class ListingService {
         }
     }
 
+    private static final List<String> VOWELS = List.of(
+            "aàáạảãâầấậẩẫăằắặẳẵ", "eèéẹẻẽêềếệểễ", "iìíịỉĩ",
+            "oòóọỏõôồốộổỗơờớợởỡ", "uùúụủũưừứựửữ", "yỳýỵỷỹ");
+
+    private static Predicate matches(CriteriaBuilder cb, Expression<String> text, String like) {
+        Expression<String> value = cb.function("replace", String.class, cb.lower(text), cb.literal("đ"), cb.literal("d"));
+        // Chỉ chuẩn hoá các nguyên âm có trong từ khoá, kể cả khi CSDL phân biệt dấu.
+        for (String group : VOWELS) {
+            String base = group.substring(0, 1);
+            if (like.contains(base)) {
+                value = cb.function("regexp_replace", String.class, value, cb.literal("[" + group + "]"), cb.literal(base));
+            }
+        }
+        return cb.like(value, like, '!');
+    }
+
     private Specification<RealEstate> toSpec(ListingFilter f) {
         return (root, query, cb) -> {
             List<Predicate> p = new ArrayList<>();
             p.add(cb.equal(root.get("status"), PUBLISHED));
             if (f.keyword() != null && !f.keyword().isBlank()) {
-                String like = CrudService.likePattern(f.keyword());
+                String keyword = java.text.Normalizer.normalize(f.keyword(), java.text.Normalizer.Form.NFD)
+                        .replaceAll("\\p{M}+", "");
+                String like = CrudService.likePattern(keyword).replace('đ', 'd');
                 Subquery<Integer> byProject = query.subquery(Integer.class);
                 Root<Project> pj = byProject.from(Project.class);
-                byProject.select(pj.get("id")).where(cb.like(cb.lower(pj.get("name")), like, '!'));
+                byProject.select(pj.get("id")).where(matches(cb, pj.get("name"), like));
+                Subquery<Integer> byDistrict = query.subquery(Integer.class);
+                Root<District> dt = byDistrict.from(District.class);
+                byDistrict.select(dt.get("id")).where(matches(cb, dt.get("name"), like));
+                Subquery<Integer> byWard = query.subquery(Integer.class);
+                Root<Ward> wd = byWard.from(Ward.class);
+                byWard.select(wd.get("id")).where(matches(cb, wd.get("name"), like));
+                Subquery<Integer> byStreet = query.subquery(Integer.class);
+                Root<Street> st = byStreet.from(Street.class);
+                byStreet.select(st.get("id")).where(matches(cb, st.get("name"), like));
                 p.add(cb.or(
-                        cb.like(cb.lower(root.get("title")), like, '!'),
-                        cb.like(cb.lower(root.get("address")), like, '!'),
-                        cb.like(cb.lower(root.get("description")), like, '!'),
-                        root.get("projectId").in(byProject)));
+                        matches(cb, root.get("title"), like),
+                        matches(cb, root.get("address"), like),
+                        matches(cb, root.get("description"), like),
+                        root.get("projectId").in(byProject),
+                        root.get("districtId").in(byDistrict),
+                        root.get("wardsId").in(byWard),
+                        root.get("streetId").in(byStreet)));
             }
             equal(p, cb, root, "type", f.type());
             equal(p, cb, root, "request", f.request());
@@ -172,7 +204,7 @@ public class ListingService {
                 // 4 nghĩa là "từ 4 phòng ngủ trở lên"
                 p.add(f.bedroom() >= 4 ? cb.ge(root.<Integer>get("bedroom"), 4) : cb.equal(root.get("bedroom"), f.bedroom()));
             }
-            Expression<Long> money = moneyOf(f, root);
+            Expression<Long> money = moneyOf(f, root, cb);
             if (f.minPrice() != null) {
                 p.add(cb.ge(money, f.minPrice()));
             }
@@ -194,10 +226,16 @@ public class ListingService {
         };
     }
 
-    /** Tin thuê lọc theo giá thuê, tin bán lọc theo giá bán. */
-    private static Expression<Long> moneyOf(ListingFilter f, Root<RealEstate> root) {
-        boolean rent = f.request() != null && (f.request() == 3 || f.request() == 4);
-        return rent ? root.<Integer>get("priceRent").as(Long.class) : root.get("price");
+    /** Tin thuê lọc theo giá thuê, tin bán lọc theo giá bán; không chọn nhu cầu thì tự chọn theo từng tin. */
+    private static Expression<Long> moneyOf(ListingFilter f, Root<RealEstate> root, CriteriaBuilder cb) {
+        if (f.request() != null) {
+            boolean rent = f.request() == 3 || f.request() == 4;
+            return root.get(rent ? "priceRent" : "price");
+        }
+        return cb.<Long>selectCase()
+                .when(cb.or(cb.equal(root.get("request"), 3), cb.equal(root.get("request"), 4)),
+                        root.<Long>get("priceRent"))
+                .otherwise(root.get("price"));
     }
 
     private static List<jakarta.persistence.criteria.Order> orders(ListingFilter f, Root<RealEstate> root,

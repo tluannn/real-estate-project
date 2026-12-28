@@ -12,6 +12,9 @@ public interface RealEstateRepository extends BaseRepository<RealEstate> {
 
     Optional<RealEstate> findByIdAndStatus(Integer id, Integer status);
 
+    @Query("select r.customerId, count(r) from RealEstate r where r.customerId in :ids group by r.customerId")
+    List<Object[]> countByCustomers(List<Integer> ids);
+
     List<RealEstate> findByCustomerIdOrderByIdDesc(Integer customerId);
 
     /** Tăng lượt xem ngay trong SQL để hai lượt xem cùng lúc không ghi đè nhau. */

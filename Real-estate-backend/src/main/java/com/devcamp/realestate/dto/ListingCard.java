@@ -8,7 +8,7 @@ public record ListingCard(
         Integer id, String title, Integer type, Integer request,
         String address, String province, String district, String ward, String street,
         Integer projectId, String project,
-        Long price, Integer priceRent, BigDecimal acreage, BigDecimal wallArea,
+        Long price, Long priceRent, BigDecimal acreage, BigDecimal wallArea,
         Integer bedroom, Integer bath, Integer balcony, Integer direction, Integer furnitureType,
         Integer totalFloors, Integer numberFloors, Integer legalDoc,
         String description, String photo, Integer viewNum, Integer status,

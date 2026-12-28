@@ -273,3 +273,35 @@ input[type=checkbox], input[type=radio] { accent-color: var(--brand); }
   .post-band { padding: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+#orderEditor { width: min(540px, 94vw); max-height: 92vh; padding: clamp(16px, 3vw, 28px); border: 0; border-radius: 18px; color: var(--ink); background: var(--surface); }
+#orderEditor::backdrop { background: rgb(5 34 31 / 58%); }
+#orderEditor label { font-size: 14px; font-weight: 600; }
+#saveError { position: absolute; inset: auto 8px 8px; z-index: 2; }
+
+.info .page-head { background-image: var(--banner-overlay), url("../img/projects/one-verandah.webp"); padding: clamp(40px, 6vw, 80px) 0; }
+.contact .page-head { background-image: var(--banner-overlay), url("../img/projects/hado-centrosa.webp"); }
+.info-grid, .info-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); margin-top: clamp(32px, 5vw, 68px); }
+.info-grid { align-items: center; }
+.info-grid img { width: 100%; aspect-ratio: 1.6; object-fit: cover; border-radius: 18px; }
+.info h2 { font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -.03em; margin-bottom: 16px; }
+.info p { line-height: 1.7; }
+.info-links > div { border-top: 1px solid var(--border-strong); padding-top: 24px; }
+.info-links h2, .contact .panel h2 { font-size: 21px; }
+.info main a:not(.btn) { color: var(--brand-deep); font-weight: 600; }
+.contact .info-grid { align-items: start; }
+.contact #orderForm { position: static; padding: 20px 0 0; border: 0; box-shadow: none; }
+.contact #orderForm:not([role]) h2 { display: none; }
+.contact label { font-size: 14px; font-weight: 600; }
+.select2-container .select2-selection--single { height: 44px; border: 1px solid var(--border-strong); border-radius: 9px; }
+.select2-container .select2-selection--single .select2-selection__rendered { color: var(--ink); line-height: 42px; padding-left: 12px; }
+.select2-container--default .select2-selection--single .select2-selection__arrow { height: 42px; }
+.select2-container--default .select2-selection--single .select2-selection__placeholder { color: var(--muted); }
+.select2-container--default .select2-results__option--highlighted[aria-selected],
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable { background: var(--brand); color: white; }
+.select2-selection:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.is-invalid + .select2-container .select2-selection { border-color: var(--danger); }
+@media (max-width: 767px) {
+  .info-grid, .info-links { grid-template-columns: 1fr; }
+  .contact .panel { padding: 18px; }
+}

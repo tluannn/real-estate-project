@@ -16,6 +16,7 @@ Cần có: JDK 17 trở lên, Maven, MySQL (XAMPP cũng được).
 2. **Import theo đúng thứ tự:**
    1. `database/01_home_24h.sql`: dữ liệu gốc của đề bài, giữ nguyên.
    2. `database/02_upgrade.sql`: thêm bảng `orders`, cột mới và chuẩn hoá giá. Chỉ chạy **một lần**.
+      Database đã nâng cấp từ trước thì chạy thêm: ``ALTER TABLE `realestate` MODIFY `price_rent` bigint(20) DEFAULT NULL COMMENT 'giá cho thuê';``
 3. **Chạy:**
 
    ```bash
@@ -39,7 +40,7 @@ Mặc định kết nối bằng tài khoản `root`, không mật khẩu như X
 | Tài khoản | Mật khẩu | Quyền |
 |---|---|---|
 | `robert` | `1234` | Quản trị viên (ADMIN) |
-| `janet` | `1234` | Nhân viên (STAFF), không xoá được dữ liệu |
+| `janet` | `1234` | HomeSeller (STAFF), chỉ xoá được tin BĐS do mình tạo |
 
 Khách hàng tự đăng ký trên trang web. Đây là mật khẩu của bộ dữ liệu mẫu, phải đổi nếu triển khai thật.
 
@@ -70,7 +71,7 @@ Luồng xử lý: client → JwtAuthFilter → Controller → Service → Reposi
 | `POST /api/auth/login` | Nhân viên đăng nhập | Mọi người |
 | `/api/account/**` | Tin và đơn của tôi | Khách đã đăng nhập |
 | `/api/{bảng}` (GET, POST, PUT) | Quản lý từng bảng | Nhân viên |
-| `DELETE /api/{bảng}/{id}` | Xoá | Quản trị viên |
+| `DELETE /api/{bảng}/{id}` | Xoá | Quản trị viên hoặc STAFF với tin BĐS do mình tạo |
 | `/api/employees`, `/api/subscriptions` | Nhân viên, đăng ký thông báo | Quản trị viên |
 
 Phân trang: `page` bắt đầu từ 0, `size` là số dòng. Tương ứng trong SQL: `LIMIT size OFFSET page * size`.

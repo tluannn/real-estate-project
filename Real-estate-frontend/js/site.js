@@ -24,7 +24,7 @@ function renderLayout() {
       <div class="container">
         <a class="navbar-brand" href="index.html">${market ? '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="var(--brand)" stroke-width="3.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 34V16L20 4l16 12v18H25V22l-5-4-5 4v12Z"/></svg>Home<span>24h</span>' : '<span class="brand-mark" aria-hidden="true"></span>Home24h'}</a>
         ${market ? '<button class="btn" id="saved" aria-label="Tin đã lưu" aria-haspopup="dialog"><i class="far fa-heart"></i></button>' : ''}
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Mở menu">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Mở mục điều hướng">
           <i class="fas fa-bars"></i>
         </button>
         <div class="collapse navbar-collapse" id="nav">
@@ -33,6 +33,8 @@ function renderLayout() {
             ${link("listings.html?request=3", "Thuê nhà", page === "listings.html" && request === "3")}
             ${market ? link(page === "index.html" ? "#projects" : "index.html#projects", "Dự án", false) : ""}
             ${link("listings.html", "Tất cả tin", page === "listings.html" && !request)}
+            ${link("about.html", "Giới thiệu", page === "about.html")}
+            ${link("contact.html", "Liên hệ", page === "contact.html")}
           </ul>
           <ul class="navbar-nav align-items-lg-center">
             ${user
@@ -49,6 +51,8 @@ function renderLayout() {
       <div class="row">
         <div class="col-md-5 mb-4">
           <div class="footer-brand"><span class="brand-mark" aria-hidden="true"></span>Home24h</div>
+          <a href="about.html">Giới thiệu</a>
+          <a href="contact.html">Liên hệ</a>
           <p>Sàn giao dịch bất động sản: tìm nhà, đặt lịch xem và đăng tin tại một nơi.</p>
         </div>
         <div class="col-6 col-md-3 mb-4">

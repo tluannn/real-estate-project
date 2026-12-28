@@ -86,45 +86,4 @@ $(function () {
       if (list.length) $("#similar").html(`<div class="section-head"><h2>Tin tương tự</h2></div><div class="floor">${cardsHtml(list)}</div>`);
     }).catch(e => $("#similar").html(errorHtml(e)));
   }
-
-  function initOrder(r) {
-    $("#orderBox").html($("#orderTemplate").html());
-    const $form = $("#orderForm");
-    const allowed = { 0: ORDER_TYPES[0] };
-    if (r.request === 0) allowed[1] = ORDER_TYPES[1];
-    if (r.priceRent > 0) allowed[2] = ORDER_TYPES[2];
-    $("#orderType").html(options(allowed)).on("change", function () {
-      $("#visitGroup").toggle(this.value === "0");
-      clearFormErrors($form);
-    });
-    $("#visitDate").attr("min", today());
-    const user = currentCustomer();
-    if (user) {
-      $("#fullName").val(user.name);
-      $("#phone").val(user.mobile);
-      $("#email").val(user.email);
-    }
-    $form.on("submit", function (e) {
-      e.preventDefault();
-      const v = Object.fromEntries($form.serializeArray().map(x => [x.name, x.value.trim()]));
-      const order = {
-        realestateId: r.id, orderType: +v.orderType, visitDate: v.orderType === "0" ? v.visitDate || null : null,
-        fullName: v.fullName, phone: v.phone, email: v.email || null, message: v.message
-      };
-      if (v.orderType === "0" && !v.visitDate) {
-        showFormErrors($form, { errors: { visitDate: "Vui lòng chọn ngày hẹn xem" } });
-        $("#visitDate").trigger("focus");
-        return;
-      }
-      const $button = $form.find("button").prop("disabled", true).text("Đang gửi…");
-      api.post("/public/orders", order).then(res => {
-        $form.attr("role", "status").html(`<h2>Đã gửi yêu cầu</h2><p>Mã đơn của bạn là <strong>#${res.id}</strong>. Nhân viên sẽ gọi số ${esc(order.phone)} để xác nhận.</p>
-          ${user ? `<a class="btn btn-line btn-block" href="account.html">Xem đơn của tôi</a>` : ""}`);
-      }).catch(err => {
-        showFormErrors($form, err);
-        $button.prop("disabled", false).text("Gửi yêu cầu");
-        $form.find(".is-invalid").first().trigger("focus");
-      });
-    });
-  }
 });

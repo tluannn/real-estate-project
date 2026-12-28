@@ -67,11 +67,11 @@ public class ListingMapper {
     }
 
     /** Hầu hết tin trong dữ liệu gốc không có tiêu đề, nên ghép tiêu đề từ thông số. */
-    private static String titleOf(RealEstate r, Project pj) {
+    public static String titleOf(RealEstate r, Project pj) {
         if (r.getTitle() != null && !r.getTitle().isBlank()) {
             return r.getTitle();
         }
-        StringBuilder sb = new StringBuilder(TYPE_NAMES.getOrDefault(r.getType(), "Bất động sản"));
+        StringBuilder sb = new StringBuilder(TYPE_NAMES.getOrDefault(r.getType() == null ? -1 : r.getType(), "Bất động sản"));
         if (r.getBedroom() != null && r.getBedroom() > 0) {
             sb.append(' ').append(r.getBedroom()).append(" phòng ngủ");
         }

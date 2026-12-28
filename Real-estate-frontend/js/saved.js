@@ -31,6 +31,7 @@ function savedCard(r) {
 
 const emptySaved = noteHtml("Bạn chưa lưu tin nào trên trình duyệt này.");
 $(document).on("click", ".heart", function () {
+  $("#saveError").remove();
   const id = this.dataset.id;
   const active = !saved.has(id);
   if (active) saved.add(id);
@@ -40,7 +41,9 @@ $(document).on("click", ".heart", function () {
   } catch {
     if (active) saved.delete(id);
     else saved.add(id);
-    alert("Không thể lưu tin trên trình duyệt này.");
+    $("<p>", { id: "saveError", role: "alert", class: "notice notice-error mb-0",
+      text: "Không thể lưu tin trên trình duyệt này. Vui lòng kiểm tra quyền lưu dữ liệu." })
+      .appendTo($(this).closest("article, .photo-wrap"));
     return;
   }
   updateHeart();

@@ -21,8 +21,8 @@ const COMPANY_FIELDS = [
 const ENTITIES = {
   realestates: {
     title: "Tin bất động sản", icon: "fa-home", group: "Giao dịch",
-    list: ["address", "projectId", "request", "price", "priceRent", "acreage", "status", "dateCreate"],
-    filters: ["status", "request", "type", "projectId"],
+    list: ["photo", "address", "projectId", "request", "price", "priceRent", "acreage", "status", "dateCreate"],
+    filters: ["status", "request", "type", "projectId", "customerId"],
     fields: [
       F("status", "Trạng thái", "enum", { map: LISTING_STATUS, ...REQUIRED }), F("title", "Tiêu đề"), F("request", "Nhu cầu", "enum", { map: REQUESTS }), F("type", "Loại", "enum", { map: TYPES }),
       F("price", "Giá bán (đồng)", "money"), F("priceRent", "Giá thuê một tháng (đồng)", "money"), F("priceMin", "Giá bán tối thiểu (đồng)", "money"), F("priceTime", "Thời gian bán (mã)", "number"),
@@ -42,17 +42,17 @@ const ENTITIES = {
   orders: {
     title: "Đơn đặt hàng", icon: "fa-calendar-check", group: "Giao dịch",
     list: ["fullName", "phone", "realestateId", "orderType", "visitDate", "status", "handledBy", "createDate"],
-    filters: ["status", "orderType"],
+    filters: ["status", "orderType", "handledBy"],
     fields: [
       F("status", "Trạng thái", "enum", { map: ORDER_STATUS, ...REQUIRED }), F("orderType", "Yêu cầu", "enum", { map: ORDER_TYPES, ...REQUIRED }), ref("realestateId", "Tin", "realestates", null, REQUIRED), ref("customerId", "Tài khoản khách", "customers"),
       F("fullName", "Họ tên", "text", REQUIRED), F("phone", "Điện thoại", "text", REQUIRED), F("email", "Email"), F("visitDate", "Ngày hẹn xem", "date"),
-      ref("handledBy", "Nhân viên xử lý", "employees", null, { adminOnly: true }), F("message", "Lời nhắn của khách", "area"), F("note", "Ghi chú nội bộ", "area"), F("createDate", "Ngày gửi", "datetime", { readonly: true })
+      F("handledBy", "Nhân viên xử lý", "enum", { map: {} }), F("message", "Lời nhắn của khách", "area"), F("note", "Ghi chú nội bộ", "area"), F("createDate", "Ngày gửi", "datetime", { readonly: true })
     ]
   },
   customers: {
     title: "Khách hàng", icon: "fa-users", group: "Giao dịch",
-    list: ["contactName", "mobile", "email", "address", "createDate"],
-    fields: [F("contactName", "Họ tên"), F("contactTitle", "Danh xưng"), F("mobile", "Điện thoại"), F("email", "Email"), F("address", "Địa chỉ"), F("password", "Mật khẩu", "password"), F("note", "Ghi chú", "area"), F("createDate", "Ngày tạo", "datetime", { readonly: true })]
+    list: ["contactName", "mobile", "email", "address", "realEstateCount", "createDate"],
+    fields: [F("realEstateCount", "Số BĐS", "count", { readonly: true }), F("contactName", "Họ tên"), F("contactTitle", "Danh xưng"), F("mobile", "Điện thoại"), F("email", "Email"), F("address", "Địa chỉ"), F("password", "Mật khẩu", "password"), F("note", "Ghi chú", "area"), F("createDate", "Ngày tạo", "datetime", { readonly: true })]
   },
   projects: {
     title: "Dự án", icon: "fa-building", group: "Dự án",

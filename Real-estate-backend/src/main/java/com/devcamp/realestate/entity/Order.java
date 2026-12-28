@@ -1,13 +1,21 @@
 package com.devcamp.realestate.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -24,41 +32,47 @@ public class Order implements BaseEntity {
     @Column(name = "id")
     private Integer id;
 
-    @NotNull
+    @NotNull(message = "Vui lòng chọn tin")
     @Column(name = "realestate_id")
     private Integer realestateId;
 
     @Column(name = "customer_id")
     private Integer customerId;
 
-    @Size(max = 255)
-    @NotBlank
+    @Size(max = 255, message = "Chỉ được nhập tối đa {max} ký tự")
+    @NotBlank(message = "Vui lòng nhập họ tên")
     @Column(name = "full_name", length = 255)
     private String fullName;
 
-    @Size(max = 20)
-    @NotBlank
+    @Size(max = 20, message = "Chỉ được nhập tối đa {max} ký tự")
+    @NotBlank(message = "Vui lòng nhập số điện thoại")
+    @Pattern(regexp = "^0\\d{9}$", message = "Số điện thoại gồm 10 số, bắt đầu bằng 0")
     @Column(name = "phone", length = 20)
     private String phone;
 
-    @Size(max = 150)
+    @Email(message = "Địa chỉ thư điện tử chưa đúng định dạng")
+    @Size(max = 150, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "email", length = 150)
     private String email;
 
+    @Min(value = 0, message = "Loại yêu cầu không hợp lệ")
+    @Max(value = 2, message = "Loại yêu cầu không hợp lệ")
     @Column(name = "order_type")
     private Integer orderType = 0;
 
     @Column(name = "visit_date")
     private LocalDate visitDate;
 
-    @Size(max = 1000)
+    @Size(max = 1000, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "message", length = 1000)
     private String message;
 
+    @Min(value = 0, message = "Trạng thái đơn không hợp lệ")
+    @Max(value = 3, message = "Trạng thái đơn không hợp lệ")
     @Column(name = "status")
     private Integer status = 0;
 
-    @Size(max = 1000)
+    @Size(max = 1000, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "note", length = 1000)
     private String note;
 
@@ -72,6 +86,33 @@ public class Order implements BaseEntity {
     @UpdateTimestamp
     @Column(name = "update_date")
     private LocalDateTime updateDate;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", insertable = false, updatable = false)
+    private Customer customer;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "realestate_id", insertable = false, updatable = false)
+    private RealEstate realEstate;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "handled_by", insertable = false, updatable = false)
+    private Employee handler;
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public RealEstate getRealEstate() {
+        return realEstate;
+    }
+
+    public Employee getHandler() {
+        return handler;
+    }
 
     public Integer getId() {
         return id;

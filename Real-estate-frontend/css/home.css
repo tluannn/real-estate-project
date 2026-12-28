@@ -132,7 +132,7 @@
   .fields button { grid-column: 1/-1; height: 48px; }
   .hero { height: 438px; }
 }
-@media (min-width: 385px) and (max-width: 991px) {
+@media (min-width: 680px) and (max-width: 991px) {
   .site-nav:not(:has(#logout)) .navbar-toggler { display: none; }
   #nav:not(:has(#logout)) { display: contents; }
   #nav:not(:has(#logout)) ul { flex-direction: row; gap: 12px; }
@@ -168,3 +168,15 @@
 }
 
 @media (min-width: 641px) and (max-width: 700px) { .slides { bottom: 109px; } }
+
+@media (min-width: 992px) and (max-width: 1399px) {
+  .market .site-nav .container { width: 96%; }
+  .site-nav #nav .nav-link { padding-inline: 8px; font-size: 14px; white-space: nowrap; }
+  .site-nav #saved { padding-inline: 10px; }
+  .site-nav .btn-accent { padding-inline: 12px; }
+}
+@media (min-width: 992px) and (max-width: 1149px) {
+  .site-nav .navbar-brand { font-size: 21px; margin-right: 6px; }
+  .site-nav #nav .nav-link { padding-inline: 5px; font-size: 13px; }
+  .site-nav .btn-accent { font-size: 14px; }
+}

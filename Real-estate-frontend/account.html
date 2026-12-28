@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="css/fonts.css?v=5">
-  <link rel="stylesheet" href="css/site.css?v=7">
-  <link rel="stylesheet" href="css/home.css?v=12">
+  <link rel="stylesheet" href="css/site.css?v=8">
+  <link rel="stylesheet" href="css/home.css?v=13">
 </head>
 <body class="market account">
   <header id="header"></header>
@@ -23,15 +23,30 @@
       <div class="notice notice-error d-none" id="accountError" role="alert"></div>
     </div>
   </main>
+  <dialog id="orderEditor" aria-labelledby="editTitle">
+    <form id="editOrder" novalidate>
+      <h2 class="h4 mb-3" id="editTitle">Sửa đơn</h2>
+      <div class="form-row">
+        <div class="form-group col-sm"><label for="editType">Yêu cầu</label><select class="custom-select" name="orderType" id="editType"></select></div>
+        <div class="form-group col-sm" id="editVisit"><label for="editDate">Ngày hẹn xem</label><input class="form-control" type="date" id="editDate" name="visitDate"></div>
+      </div>
+      <div class="form-group"><label for="edit-fullName">Họ tên</label><input class="form-control" id="edit-fullName" name="fullName" type="text" autocomplete="name" maxlength="255"></div>
+      <div class="form-group"><label for="edit-phone">Số điện thoại</label><input class="form-control" id="edit-phone" name="phone" type="tel" autocomplete="tel" maxlength="10"></div>
+      <div class="form-group"><label for="edit-email">Thư điện tử (không bắt buộc)</label><input class="form-control" id="edit-email" name="email" type="email" autocomplete="email" maxlength="150"></div>
+      <div class="form-group"><label for="editMessage">Lời nhắn</label><textarea class="form-control" id="editMessage" name="message" maxlength="1000" rows="2"></textarea></div>
+      <div class="notice notice-error form-error d-none mb-3" role="alert"></div>
+      <div class="text-right"><button type="button" class="btn btn-line mr-2" id="closeEdit">Đóng</button><button type="submit" class="btn btn-accent">Lưu thay đổi</button></div>
+    </form>
+  </dialog>
   <footer id="footer"></footer>
 
   <script src="vendor/jquery/jquery.min.js"></script>
   <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
-  <script src="js/common.js"></script>
+  <script src="js/common.js?v=2"></script>
   <script src="js/listing-photos.js?v=2"></script>
-  <script src="js/site.js?v=5"></script>
-  <script src="js/saved.js"></script>
-  <script src="js/account.js?v=5"></script>
+  <script src="js/site.js?v=6"></script>
+  <script src="js/saved.js?v=2"></script>
+  <script src="js/account.js?v=7"></script>
 </body>
 </html>

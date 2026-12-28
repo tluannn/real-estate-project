@@ -61,7 +61,7 @@ public abstract class CrudController<T extends BaseEntity> {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Xoá (chỉ ADMIN)")
+    @Operation(summary = "Xoá theo quyền tài khoản")
     public void delete(@PathVariable Integer id) {
         service.delete(id);
     }

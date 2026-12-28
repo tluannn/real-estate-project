@@ -13,6 +13,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -33,7 +34,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleBody(MethodArgumentNotValidException e) {
         Map<String, String> errors = new LinkedHashMap<>();
-        e.getBindingResult().getFieldErrors().forEach(f -> errors.putIfAbsent(f.getField(), f.getDefaultMessage()));
+        e.getBindingResult().getFieldErrors().forEach(f -> errors.putIfAbsent(f.getField(),
+                f.isBindingFailure() ? "Giá trị không hợp lệ" : f.getDefaultMessage()));
         return build(HttpStatus.BAD_REQUEST, "Dữ liệu chưa hợp lệ", errors);
     }
 
@@ -44,15 +46,31 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Dữ liệu chưa hợp lệ", errors);
     }
 
-    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        return build(HttpStatus.BAD_REQUEST, "Tham số '" + e.getName() + "' không hợp lệ", Map.of());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadable(Exception e) {
         return build(HttpStatus.BAD_REQUEST, "Dữ liệu gửi lên sai định dạng", Map.of());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleIntegrity(DataIntegrityViolationException e) {
-        log.warn("Vi phạm ràng buộc dữ liệu: {}", e.getMostSpecificCause().getMessage());
-        return build(HttpStatus.CONFLICT, "Dữ liệu bị trùng hoặc đang được bảng khác sử dụng", Map.of());
+        String cause = String.valueOf(e.getMostSpecificCause().getMessage());
+        log.warn("Vi phạm ràng buộc dữ liệu: {}", cause);
+        String text = cause.toLowerCase();
+        if (text.contains("foreign key constraint") || text.contains("referential integrity")) {
+            return build(HttpStatus.BAD_REQUEST, "Dữ liệu liên kết không tồn tại hoặc đang được sử dụng", Map.of());
+        }
+        if (text.contains("out of range") || text.contains("data truncation") || text.contains("too long")) {
+            return build(HttpStatus.BAD_REQUEST, "Giá trị nhập vào vượt quá giới hạn cho phép", Map.of());
+        }
+        if (text.contains("duplicate") || text.contains("unique")) {
+            return build(HttpStatus.CONFLICT, "Dữ liệu bị trùng với dữ liệu đã có", Map.of());
+        }
+        return build(HttpStatus.BAD_REQUEST, "Dữ liệu chưa hợp lệ", Map.of());
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
@@ -73,6 +91,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleDenied(AccessDeniedException e) {
         return build(HttpStatus.FORBIDDEN, "Bạn không có quyền thực hiện thao tác này", Map.of());
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> missingParameter(MissingServletRequestParameterException e) {
+        String message = switch (e.getParameterName()) {
+            case "provinceId" -> "Vui lòng chọn tỉnh/thành phố";
+            case "districtId" -> "Vui lòng chọn quận/huyện";
+            default -> "Thiếu tham số bắt buộc: " + e.getParameterName();
+        };
+        return build(HttpStatus.BAD_REQUEST, message, Map.of(e.getParameterName(), message));
     }
 
     @ExceptionHandler(Exception.class)

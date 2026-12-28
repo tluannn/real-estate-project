@@ -11,7 +11,7 @@ import com.devcamp.realestate.service.OrderService;
 import com.devcamp.realestate.service.StatsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
+import org.springframework.validation.annotation.Validated;
 import java.util.List;
 import java.util.Map;
 import org.springdoc.core.annotations.ParameterObject;
@@ -69,7 +69,7 @@ public class PublicController {
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Đặt lịch xem, đặt mua hoặc đặt thuê")
-    public Map<String, Object> order(@Valid @RequestBody OrderRequest req, @AuthenticationPrincipal CurrentUser user) {
+    public Map<String, Object> order(@Validated(OrderRequest.Create.class) @RequestBody OrderRequest req, @AuthenticationPrincipal CurrentUser user) {
         Integer customerId = user != null && user.role() == Role.CUSTOMER ? user.id() : null;
         return Map.of("id", orders.place(req, customerId).getId());
     }

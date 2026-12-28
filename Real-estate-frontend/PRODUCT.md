@@ -26,7 +26,7 @@ Home24h is a real-estate marketplace: browse and filter listings for sale or ren
 - **Stack is fixed by the assignment:** plain HTML + CSS + JavaScript with jQuery 3 and Bootstrap 4 on the customer site; AdminLTE 3, DataTables, Select2, Chart.js, Font Awesome 5 in the admin. All libraries are vendored in `vendor/`; no build step, no CDN.
 - Backend API and data are fixed; frontend changes must not require backend changes.
 - Pages: `index`, `listings` (10 filters, sort, paging), `detail` (similar listings, order form), `login` (login/register), `post` (create/edit with image upload), `account` (my orders, my listings); admin `login`, `index` (dashboard), `entity.html?r=<table>` (generic CRUD driven by `admin/js/entities.js`).
-- Roles: guest, CUSTOMER, STAFF (no delete), ADMIN.
+- Roles: guest, CUSTOMER, STAFF (can delete only their own property listings), ADMIN.
 - Most listings have no photo; the UI must handle missing images.
 
 ## Brand Commitments

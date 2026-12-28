@@ -1,6 +1,6 @@
 "use strict";
 /* Màn hình quản lý dùng chung cho mọi bảng, vẽ theo khai báo trong entities.js. */
-$(function () {
+$(async function () {
   const resource = new URLSearchParams(location.search).get("r");
   const entity = Object.hasOwn(ENTITIES, resource || "") ? ENTITIES[resource] : null;
   if (!me) return;
@@ -16,6 +16,17 @@ $(function () {
   $("#title").text(entity.title);
   renderShell(resource);
 
+  if (resource === "orders") {
+    const handler = field("handledBy");
+    handler.readonly = !isAdmin;
+    try {
+      const employees = await api.get("/employees/options");
+      handler.map = Object.fromEntries(employees.map(e => [e.id, e.name]));
+    } catch (e) {
+      toast(e.message, false);
+    }
+  }
+
   /* ---------- Bảng ---------- */
 
   /** Tải tên của các dòng được trỏ tới, mỗi bảng một lần gọi. */
@@ -29,9 +40,14 @@ $(function () {
       api.get(`/${to}/by-ids`, { ids: [...ids].join(",") }).then(list => list.forEach(x => { names[to][x.id] = labelOf(to, x); }))));
   }
 
-  function cell(f, value) {
+  function cell(f, value, row) {
     if (value === null || value === undefined || value === "") return "";
+    if (resource === "orders" && f.name === "phone") return `<a href="tel:${esc(value)}">${esc(value)}</a>`;
+    if (resource === "orders" && f.name === "realestateId") {
+      return `<a href="../detail.html?id=${value}" target="_blank" rel="noopener">${esc(names[f.to]?.[value] || "Tin #" + value)}</a>`;
+    }
     switch (f.type) {
+      case "count": return `<a class="badge badge-info" href="entity.html?r=realestates&amp;customerId=${row.id}" aria-label="Xem ${value} bất động sản của khách hàng số ${row.id}">${value} BĐS</a>`;
       case "enum": return f.name === "status" ? statusBadge(f.map, value) : esc(f.map[value] ?? value);
       case "money": return value > 0 ? formatMoney(value) : "";
       case "date": case "datetime": return formatDate(value);
@@ -39,29 +55,60 @@ $(function () {
       case "ref": return esc(names[f.to]?.[value] ?? "Mã " + value + " (không còn)");
       // Diện tích 0 trong dữ liệu gốc nghĩa là chưa nhập
       case "decimal": return /acreage|area/i.test(f.name) && !(value > 0) ? "—" : esc(numberVi.format(value));
-      case "photo": return `${photosOf(value).length} ảnh`;
+      case "photo": {
+        const photos = photosOf(value);
+        if (resource !== "realestates") return `${photos.length} ảnh`;
+        return photos.length ? `<img src="${photoUrl(photos[0])}" width="64" height="48" style="object-fit:cover" loading="lazy" alt="Ảnh tin #${row.id}">` : "";
+      }
       default: { const t = String(value); return t.length > 48 ? `<span title="${esc(t)}">${esc(t.slice(0, 48))}…</span>` : esc(t); }
     }
   }
 
   const quick = {
     realestates: r => r.status === 0 ? [["success", "fa-check", "Duyệt", { status: 1 }], ["warning", "fa-times", "Từ chối", { status: 2 }]] : [],
-    orders: r => r.status === 0 ? [["info", "fa-phone", "Đã liên hệ", { status: 1, handledBy: me.id }]] : r.status === 1 ? [["success", "fa-check", "Hoàn thành", { status: 2, handledBy: me.id }]] : []
+    orders: r => {
+      if (r.status !== 0 && r.status !== 1) return [];
+      const next = r.status === 0 ? ["info", "fa-phone", "Đã liên hệ", { status: 1 }] : ["success", "fa-check", "Hoàn thành", { status: 2 }];
+      return [next, ["danger", "fa-times", "Huỷ", { status: 3 }]];
+    }
   };
 
   function actions(row) {
+    const canDelete = isAdmin || (resource === "realestates" && me.role === "STAFF" &&
+      row.createBy != null && row.createBy === me.id);
     const fast = (quick[resource]?.(row) || []).map(([tone, icon, text], i) => `<button class="btn btn-xs btn-${tone}" data-quick="${i}"><i class="fas ${icon}"></i> ${text}</button>`).join(" ");
     return `${fast} <button class="btn btn-xs btn-default" data-edit title="Sửa" aria-label="Sửa dòng ${row.id}"><i class="fas fa-pen"></i></button>
-      ${isAdmin ? `<button class="btn btn-xs btn-default text-danger" data-delete title="Xoá" aria-label="Xoá dòng ${row.id}"><i class="fas fa-trash"></i></button>` : ""}`;
+      ${canDelete ? `<button class="btn btn-xs btn-default text-danger" data-delete title="Xoá" aria-label="Xoá dòng ${row.id}"><i class="fas fa-trash"></i></button>` : ""}`;
   }
 
   $("#table").html(`<thead><tr><th>Mã</th>${columns.map(c => `<th>${esc(c.label.replace(" (đồng)", ""))}</th>`).join("")}<th class="text-right">Thao tác</th></tr></thead>`);
   const [sortField, sortDir] = (entity.sort || "id,desc").split(",");
+  /* ---------- Bộ lọc ---------- */
+
+  const filterFields = (entity.filters || []).map(field);
+  $("#filters").html(filterFields.map(f => `<div class="${f.name === "customerId" ? "col-12 col-md-6 col-xl-4" : "col-6 col-md-3"} mb-2"><label for="flt_${f.name}">${esc(f.label)}</label><select class="form-control form-control-sm" id="flt_${f.name}" data-filter="${f.name}">
+    <option value="">Tất cả</option>${f.type === "enum" ? options(f.map) : ""}</select></div>`).join("")).toggle(filterFields.length > 0);
+  filterFields.filter(f => f.type === "ref").forEach(f => picker($("#flt_" + f.name), f, "Tất cả", $("body"), n => $("#flt_" + n).val()));
+  const preset = new URLSearchParams(location.search).get("status");
+  if (preset !== null) $("#flt_status").val(preset);
+  const customer = new URLSearchParams(location.search).get("customerId");
+  if (resource === "realestates" && /^\d+$/.test(customer)) {
+    const $picker = $("#flt_customerId");
+    $picker.append(new Option("Khách hàng #" + customer, customer, true, true)).trigger("change.select2");
+    api.get("/customers/" + customer).then(row => {
+      if ($picker.val() !== customer) return;
+      $picker.empty().append(new Option("Tất cả", ""), new Option(labelOf("customers", row), customer, true, true)).trigger("change.select2");
+    }).catch(e => toast(e.message, false));
+  }
+  function filterValues() {
+    return Object.fromEntries($("[data-filter]").toArray().map(s => [s.dataset.filter, s.value]));
+  }
+
   const table = $("#table").DataTable({
     dom: '<"table-tools"lf>r<"table-responsive"t><"table-tools"ip>',
     serverSide: true, processing: true, searchDelay: 400, autoWidth: false, pageLength: 20, lengthMenu: [10, 20, 50, 100],
     order: [[Math.max(["id", ...entity.list].indexOf(sortField), 0), sortDir]],
-    columns: [{ data: "id", name: "id" }, ...columns.map(f => ({ data: f.name, name: f.name, render: v => cell(f, v), className: ["money", "number", "decimal"].includes(f.type) ? "text-right" : f.type === "text" ? "table-text" : "" })),
+    columns: [{ data: "id", name: "id" }, ...columns.map(f => ({ data: f.name, name: f.name, orderable: f.type !== "count", render: (v, t, row) => cell(f, v, row), className: ["money", "number", "decimal"].includes(f.type) ? "text-right" : f.type === "text" ? "table-text" : "" })),
       { data: null, orderable: false, className: "text-right text-nowrap", render: (d, t, row) => actions(row) }],
     ajax(req, callback) {
       const o = req.order[0];
@@ -79,19 +126,15 @@ $(function () {
     }
   });
 
-  /* ---------- Bộ lọc ---------- */
-
-  const filterFields = (entity.filters || []).map(field);
-  $("#filters").html(filterFields.map(f => `<div class="col-6 col-md-3 mb-2"><label for="flt_${f.name}">${esc(f.label)}</label><select class="form-control form-control-sm" id="flt_${f.name}" data-filter="${f.name}">
-    <option value="">Tất cả</option>${f.type === "enum" ? options(f.map) : ""}</select></div>`).join("")).toggle(filterFields.length > 0);
-  filterFields.filter(f => f.type === "ref").forEach(f => picker($("#flt_" + f.name), f, "Tất cả", $("body"), n => $("#flt_" + n).val()));
-  const preset = new URLSearchParams(location.search).get("status");
-  if (preset !== null) $("#flt_status").val(preset);
-  function filterValues() {
-    return Object.fromEntries($("[data-filter]").toArray().map(s => [s.dataset.filter, s.value]));
-  }
-  $("#filters").on("change", "select", () => table.ajax.reload());
-  if (preset !== null) table.ajax.reload();
+  $("#filters").on("change", "select", function () {
+    if (this.dataset.filter === "customerId") {
+      const url = new URL(location.href);
+      if (this.value) url.searchParams.set("customerId", this.value);
+      else url.searchParams.delete("customerId");
+      history.replaceState(null, "", url);
+    }
+    table.ajax.reload();
+  });
 
   /* ---------- Form ---------- */
 
@@ -112,7 +155,7 @@ $(function () {
   }
 
   function inputHtml(f, value) {
-    const attrs = `id="f_${f.name}" name="${f.name}"`;
+    const attrs = `id="f_${f.name}" name="${f.name}"${f.required ? " required" : ""}`;
     const v = value ?? "";
     switch (f.type) {
       case "area": return `<textarea class="form-control" ${attrs} rows="3">${esc(v)}</textarea>`;
@@ -208,6 +251,10 @@ $(function () {
   $("#table").on("click", "[data-edit]", function () { openForm(rowOf(this)); })
     .on("click", "[data-quick]", function () {
       const row = rowOf(this), change = quick[resource](row)[$(this).data("quick")][3];
+      if (resource === "orders") {
+        if (!confirm(`Chuyển đơn #${row.id} sang trạng thái “${ORDER_STATUS[change.status]}”?`)) return;
+        if (row.handledBy == null) change.handledBy = me.id;
+      }
       api.put(`/${resource}/${row.id}`, change).then(() => { toast("Đã cập nhật dòng số " + row.id); table.ajax.reload(null, false); }).catch(e => toast(e.message, false));
     })
     .on("click", "[data-delete]", function () {

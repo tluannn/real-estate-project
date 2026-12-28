@@ -1,15 +1,26 @@
 package com.devcamp.realestate.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import org.hibernate.annotations.CreationTimestamp;
 
 /** Tin bất động sản (bảng realestate). */
@@ -17,18 +28,23 @@ import org.hibernate.annotations.CreationTimestamp;
 @Table(name = "realestate")
 public class RealEstate implements BaseEntity {
 
+    /** Ảnh chỉ là tên file trong thư mục uploads, không nhận đường dẫn cha hay liên kết ngoài. */
+    public static final String PHOTO_PATTERN = "(?is)(?!.*(\\.\\.|https?://)).*";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Integer id;
 
-    @Size(max = 2000)
+    @Size(max = 2000, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "title", length = 2000)
     private String title;
 
     @Column(name = "type")
     private Integer type;
 
+    @Min(value = 0, message = "Nhu cầu không hợp lệ")
+    @Max(value = 4, message = "Nhu cầu không hợp lệ")
     @Column(name = "request")
     private Integer request;
 
@@ -47,17 +63,19 @@ public class RealEstate implements BaseEntity {
     @Column(name = "project_id")
     private Integer projectId;
 
-    @Size(max = 2000)
-    @NotBlank
+    @Size(max = 2000, message = "Chỉ được nhập tối đa {max} ký tự")
+    @NotBlank(message = "Vui lòng nhập địa chỉ")
     @Column(name = "address", length = 2000)
     private String address;
 
     @Column(name = "customer_id")
     private Integer customerId;
 
+    @PositiveOrZero(message = "Giá không được âm")
     @Column(name = "price")
     private Long price;
 
+    @PositiveOrZero(message = "Giá tối thiểu không được âm")
     @Column(name = "price_min")
     private Long priceMin;
 
@@ -68,9 +86,12 @@ public class RealEstate implements BaseEntity {
     @Column(name = "date_create", updatable = false)
     private LocalDateTime dateCreate;
 
+    @PositiveOrZero(message = "Diện tích không được âm")
     @Column(name = "acreage")
     private BigDecimal acreage;
 
+    @Min(value = 0, message = "Hướng không hợp lệ")
+    @Max(value = 7, message = "Hướng không hợp lệ")
     @Column(name = "direction")
     private Integer direction;
 
@@ -80,23 +101,25 @@ public class RealEstate implements BaseEntity {
     @Column(name = "number_floors")
     private Integer numberFloors;
 
+    @PositiveOrZero(message = "Số phòng vệ sinh không được âm")
     @Column(name = "bath")
     private Integer bath;
 
-    @Size(max = 10)
+    @Size(max = 10, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "apart_code", length = 10)
     private String apartCode;
 
     @Column(name = "wall_area")
     private BigDecimal wallArea;
 
+    @PositiveOrZero(message = "Số phòng ngủ không được âm")
     @Column(name = "bedroom")
     private Integer bedroom;
 
     @Column(name = "balcony")
     private Integer balcony;
 
-    @Size(max = 255)
+    @Size(max = 255, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "landscape_view", length = 255)
     private String landscapeView;
 
@@ -106,11 +129,14 @@ public class RealEstate implements BaseEntity {
     @Column(name = "apart_type")
     private Integer apartType;
 
+    @Min(value = 0, message = "Nội thất không hợp lệ")
+    @Max(value = 3, message = "Nội thất không hợp lệ")
     @Column(name = "furniture_type")
     private Integer furnitureType;
 
+    @PositiveOrZero(message = "Giá thuê không được âm")
     @Column(name = "price_rent")
-    private Integer priceRent;
+    private Long priceRent;
 
     @Column(name = "return_rate")
     private Double returnRate;
@@ -118,7 +144,7 @@ public class RealEstate implements BaseEntity {
     @Column(name = "legal_doc")
     private Integer legalDoc;
 
-    @Size(max = 2000)
+    @Size(max = 2000, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "description", length = 2000)
     private String description;
 
@@ -138,12 +164,13 @@ public class RealEstate implements BaseEntity {
     private Integer viewNum = 0;
 
     @Column(name = "create_by")
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Integer createBy;
 
     @Column(name = "update_by")
     private Integer updateBy;
 
-    @Size(max = 200)
+    @Size(max = 200, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "shape", length = 200)
     private String shape;
 
@@ -153,7 +180,7 @@ public class RealEstate implements BaseEntity {
     @Column(name = "adjacent_facade_num")
     private Integer adjacentFacadeNum;
 
-    @Size(max = 200)
+    @Size(max = 200, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "adjacent_road", length = 200)
     private String adjacentRoad;
 
@@ -166,13 +193,16 @@ public class RealEstate implements BaseEntity {
     @Column(name = "factor")
     private Integer factor;
 
-    @Size(max = 2000)
+    @Size(max = 2000, message = "Chỉ được nhập tối đa {max} ký tự")
     @Column(name = "structure", length = 2000)
     private String structure;
 
+    @PositiveOrZero(message = "Diện tích sàn không được âm")
     @Column(name = "DTSXD")
     private Integer dtsxd;
 
+    @Min(value = 0, message = "Chất lượng còn lại phải từ 0 đến 100")
+    @Max(value = 100, message = "Chất lượng còn lại phải từ 0 đến 100")
     @Column(name = "CLCL")
     private Integer clcl;
 
@@ -182,7 +212,8 @@ public class RealEstate implements BaseEntity {
     @Column(name = "CTXD_value")
     private Integer ctxdValue;
 
-    @Size(max = 2000)
+    @Size(max = 2000, message = "Chỉ được nhập tối đa {max} ký tự")
+    @Pattern(regexp = PHOTO_PATTERN, message = "Tên ảnh không hợp lệ")
     @Column(name = "photo", length = 2000)
     private String photo = "";
 
@@ -192,8 +223,36 @@ public class RealEstate implements BaseEntity {
     @Column(name = "_lng")
     private Double lng;
 
+    @Min(value = 0, message = "Trạng thái không hợp lệ")
+    @Max(value = 4, message = "Trạng thái không hợp lệ")
     @Column(name = "status")
     private Integer status = 1;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "project_id", insertable = false, updatable = false)
+    private Project project;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", insertable = false, updatable = false)
+    private Customer customer;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "realEstate", fetch = FetchType.LAZY)
+    private List<Order> orders;
+
+    public Project getProject() {
+        return project;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public List<Order> getOrders() {
+        return orders;
+    }
 
     public Integer getId() {
         return id;
@@ -419,11 +478,11 @@ public class RealEstate implements BaseEntity {
         this.furnitureType = furnitureType;
     }
 
-    public Integer getPriceRent() {
+    public Long getPriceRent() {
         return priceRent;
     }
 
-    public void setPriceRent(Integer priceRent) {
+    public void setPriceRent(Long priceRent) {
         this.priceRent = priceRent;
     }
 

@@ -28,7 +28,7 @@ public class CrudService<T extends BaseEntity> {
 
     private static final int MAX_SIZE = 100;
     /** Không cho tìm hay lọc theo các cột này, kể cả với quản trị viên. */
-    private static final Set<String> HIDDEN = Set.of("password");
+    private static final Set<String> HIDDEN = Set.of("password", "profile");
 
     private final Class<T> type;
     protected final BaseRepository<T> repository;
@@ -110,8 +110,12 @@ public class CrudService<T extends BaseEntity> {
 
     public void delete(Integer id) {
         T entity = get(id);
+        beforeDelete(entity);
         support.referenceGuard().check(type, id);
         repository.delete(entity);
+    }
+
+    protected void beforeDelete(T entity) {
     }
 
     private T save(T entity, String oldPassword) {
@@ -156,7 +160,7 @@ public class CrudService<T extends BaseEntity> {
     }
 
     private static boolean hasAttribute(EntityType<?> model, String name) {
-        return model.getAttributes().stream().anyMatch(a -> a.getName().equals(name));
+        return model.getAttributes().stream().anyMatch(a -> !a.isAssociation() && a.getName().equals(name));
     }
 
     /** Ký tự % và _ do người dùng gõ được hiểu là chữ thường, không phải ký tự đại diện. */
