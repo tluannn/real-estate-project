@@ -29,6 +29,7 @@ function isRent(request) {
 }
 
 function listingPrice(r) {
+  if ((isRent(r.request) ? r.priceRent : r.price) == null) return "Chưa có giá";
   if (!isRent(r.request)) return formatMoney(r.price);
   return r.priceRent > 0 ? formatMoney(r.priceRent) + "/tháng" : "Thoả thuận";
 }

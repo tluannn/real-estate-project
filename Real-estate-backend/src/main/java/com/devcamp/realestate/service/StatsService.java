@@ -39,6 +39,8 @@ public class StatsService {
     public Map<String, Object> forHome() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("byRequest", toMap(realEstates.countByRequest()));
+        m.put("baths", realEstates.publishedBaths());
+        m.put("legalCodes", realEstates.publishedLegalCodes());
         m.put("projects", topProjects(10));
         m.put("districts", topDistricts(8));
         return m;

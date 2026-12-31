@@ -44,6 +44,15 @@ public class ListingService {
     }
 
     public PageResponse<ListingCard> search(ListingFilter f, int page, int size) {
+        if ((f.minPrice() != null && f.minPrice() < 0) || (f.maxPrice() != null && f.maxPrice() < 0)) {
+            throw ApiException.badRequest("Giá không được âm");
+        }
+        if (f.minPrice() != null && f.maxPrice() != null && f.minPrice() > f.maxPrice()) {
+            throw ApiException.badRequest("Giá tối thiểu không được lớn hơn giá tối đa");
+        }
+        if ((f.bath() != null && f.bath() <= 0) || (f.legalDoc() != null && f.legalDoc() <= 0)) {
+            throw ApiException.badRequest("Số WC và mã pháp lý phải là số dương");
+        }
         PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_SIZE));
         Page<RealEstate> result = realEstates.findAll(toSpec(f), pageable);
         return PageResponse.of(result, mapper::toCards);
@@ -200,13 +209,15 @@ public class ListingService {
             equal(p, cb, root, "districtId", f.districtId());
             equal(p, cb, root, "projectId", f.projectId());
             equal(p, cb, root, "direction", f.direction());
+            equal(p, cb, root, "bath", f.bath());
+            equal(p, cb, root, "legalDoc", f.legalDoc());
             if (f.bedroom() != null) {
                 // 4 nghĩa là "từ 4 phòng ngủ trở lên"
                 p.add(f.bedroom() >= 4 ? cb.ge(root.<Integer>get("bedroom"), 4) : cb.equal(root.get("bedroom"), f.bedroom()));
             }
             Expression<Long> money = moneyOf(f, root, cb);
             if (f.minPrice() != null) {
-                p.add(cb.ge(money, f.minPrice()));
+                p.add(cb.ge(money, Math.max(1L, f.minPrice())));
             }
             if (f.maxPrice() != null) {
                 p.add(cb.le(money, f.maxPrice()));

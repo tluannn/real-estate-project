@@ -26,11 +26,12 @@ function saveButton(id, title) {
 }
 
 function cardsHtml(list) {
-  return list.map(savedCard).join("");
+  const duplicates = new Set(listingQuality.duplicateGroups(list).flat());
+  return list.map(r => savedCard(r, duplicates.has(r.id))).join("");
 }
 
-function savedCard(r) {
-  return `<article>${cardHtml(r)}${saveButton(r.id, r.title)}</article>`;
+function savedCard(r, duplicate = false) {
+  return `<article>${cardHtml(r, duplicate)}${saveButton(r.id, r.title)}</article>`;
 }
 
 const emptySaved = noteHtml("Bạn chưa lưu tin nào trên trình duyệt này.");

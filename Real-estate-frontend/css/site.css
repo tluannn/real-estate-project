@@ -370,3 +370,24 @@ body:has(#backTop:not([hidden])) #notifications { bottom: 74px; }
   .info-grid, .info-links { grid-template-columns: 1fr; }
   .contact .panel { padding: 18px; }
 }
+
+/* Dữ liệu tin và khoảng giá dùng chung cho trang chủ, danh mục và tin đã lưu. */
+#customPrice { background: var(--surface-alt); margin: 16px 0 0; padding: 14px 18px; border-radius: 12px; }
+#customPrice legend { float: left; width: 100%; font-size: 14px; margin-bottom: 10px; color: var(--ink); }
+.price-pair { clear: both; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.price-pair input { min-height: 44px; scroll-margin-top: 130px; border: 1px solid #778985; }
+#searchForm .price-pair label { font-size: 14px; margin-bottom: 5px; }
+#priceError:not(:empty), .check-order { color: #922c20; margin: 8px 0; font-size: 14px; }
+.price-pair [aria-invalid=true] { border: 2px solid #922c20; }
+@media (max-width: 480px) {
+  .price-pair { grid-template-columns: 1fr; gap: 8px; }
+  #customPrice { padding: 12px; }
+}
+.listing-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 14px; line-height: 1.5; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.listing-meta > span { flex-basis: 100%; }
+.listing-meta strong { display: inline-flex; align-items: center; gap: 6px; color: #753b03; background: #fff3dc; border: 1px solid #efd3a4; border-radius: 6px; padding: 4px 9px; }
+.unit-price { font-size: 14px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+.listing-media .drawn-note, #mainPhoto .drawn-note, .project-sample { color: white; background: #112f2dec; font-size: 12px; font-weight: 600; padding: 4px 9px; }
+.project-sample { position: absolute; z-index: 1; top: 12px; left: 12px; border-radius: 6px; }
+.photo-error { width: 100%; height: 100%; display: grid; place-items: center; background: var(--surface-alt); color: var(--ink); }
+.thumbs .photo-error { font-size: 10px; }

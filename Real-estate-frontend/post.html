@@ -9,8 +9,9 @@
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="css/fonts.css?v=5">
   <link rel="stylesheet" href="vendor/select2/select2.min.css">
-  <link rel="stylesheet" href="css/site.css?v=15">
+  <link rel="stylesheet" href="css/site.css?v=17">
   <link rel="stylesheet" href="css/home.css?v=15">
+  <link rel="stylesheet" href="css/ai.css?v=4">
 </head>
 <body class="market post">
   <header id="header"></header>
@@ -46,9 +47,17 @@
       </div>
       </fieldset>
       <fieldset><legend><i class="far fa-images"></i> Mô tả và hình ảnh</legend>
-      <div class="form-group"><label for="description">Mô tả</label><textarea class="form-control" id="description" name="description" rows="5" maxlength="2000"></textarea></div>
+      <div class="form-group">
+        <div class="desc-label-row">
+          <label for="description">Mô tả</label>
+          <button type="button" class="btn btn-line btn-sm" id="aiDraftBtn"><i class="fas fa-pen-nib" aria-hidden="true"></i> AI viết mô tả & gợi ý tiêu đề</button>
+        </div>
+        <textarea class="form-control" id="description" name="description" rows="5" maxlength="2000"></textarea>
+        <div id="aiTitleSuggest" class="ai-title-suggest" hidden></div>
+      </div>
       <div class="form-group"><label for="files">Ảnh (JPG, PNG, mỗi ảnh tối đa 5 MB)</label><input type="file" class="form-control-file" id="files" accept="image/jpeg,image/png,image/gif" multiple><div class="photo-list" id="photos"></div></div>
       </fieldset>
+      <div id="aiPostWarnings" class="ai-post-warnings" role="status" hidden></div>
       <div class="notice notice-error form-error d-none mb-3" role="alert"></div>
       <div class="post-actions"><a href="account.html">Về tài khoản</a><button class="btn btn-accent btn-lg">Gửi tin</button></div>
     </form></div>
@@ -60,10 +69,12 @@
   <script src="vendor/select2/select2.min.js"></script>
   <script src="vendor/select2/vi.js"></script>
   <script src="js/config.js"></script>
-  <script src="js/common.js?v=2"></script>
+  <script src="js/common.js?v=3"></script>
   <script src="js/listing-photos.js?v=2"></script>
-  <script src="js/site.js?v=15"></script>
-  <script src="js/saved.js?v=15"></script>
-  <script src="js/post.js?v=15"></script>
+  <script src="js/quality.js?v=2"></script>
+  <script src="js/site.js?v=18"></script>
+  <script src="js/saved.js?v=16"></script>
+  <script src="js/ai.js?v=3"></script>
+  <script src="js/post.js?v=17"></script>
 </body>
 </html>

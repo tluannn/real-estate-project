@@ -3,6 +3,8 @@
 function initOrder(r) {
   $("#orderBox").html(`<form class="panel panel-sticky" id="orderForm" novalidate>
         <h2><i class="far fa-calendar-check"></i> Gửi yêu cầu</h2>
+        <p class="small mb-2">Tin #${esc(r.id)} · Gửi đến nhân viên Home24h. Chưa có liên hệ công khai của người đăng.</p>
+        ${listingQuality.conflicts(r).length ? '<p class="check-order">Thông tin có mâu thuẫn. Hãy xác nhận nhu cầu và giá trước khi đặt.</p>' : ""}
         <div class="form-group"><label for="orderType">Yêu cầu</label><select class="custom-select" id="orderType" name="orderType"></select></div>
         <div class="form-group" id="visitGroup"><label for="visitDate">Ngày hẹn xem</label><input type="date" class="form-control" id="visitDate" name="visitDate"></div>
         <div class="form-group"><label for="fullName">Họ tên</label><input class="form-control" id="fullName" name="fullName" autocomplete="name"></div>

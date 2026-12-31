@@ -9,7 +9,7 @@ const assert = require("node:assert/strict");
     p.setDefaultTimeout(6000);
     const errors = [];
     p.on("pageerror", e => errors.push(e.message));
-    const url = "http://localhost:5500/";
+    const { root: url } = require("./local.cjs");
     const listing = {id: 860, request: 0, type: 2, title: "Căn hộ Sài Gòn Avenue", price: 3000000000,
       status: 1, provinceId: 1, districtId: 11, projectId: 0, address: "Địa chỉ mẫu", acreage: 67};
     let edit;

@@ -106,14 +106,16 @@ $(function () {
 
   $("#type").html(options(TYPES, "Mọi loại"));
   const $request = $("[name=request]");
-  const fillPrice = () => $("#price").html(priceOptions($request.filter(":checked").val()));
+  const prices = setupPrices("#searchForm");
+  const fillPrice = () => prices.restore({ request: $request.filter(":checked").val() });
   $request.on("change", fillPrice);
   fillPrice();
 
   // Bỏ ô trống để địa chỉ trang danh mục gọn
   $("#searchForm").on("submit", function (e) {
     e.preventDefault();
-    location.href = "listings.html?" + $.param($(this).serializeArray().filter(x => x.value.trim() !== ""));
+    const values = prices.read();
+    if (values) location.href = "listings.html?" + $.param(values);
   });
 
   function setupSuggestions(projects, photos) {
@@ -145,7 +147,7 @@ $(function () {
         menu.innerHTML = rows.map(({ value, info, image }, i) =>
           `<div role="option" id="suggest-${i}" aria-selected="false" data-value="${esc(value)}">
             ${image ? `<img src="${esc(image)}" alt="">` : '<i class="fas fa-map-marker-alt"></i>'}
-            <span><strong>${esc(value)}</strong><small>${esc(info)}</small></span><i class="fas fa-arrow-up"></i>
+            <span><strong>${esc(value)}</strong><small>${esc(info)}${image ? " · Ảnh minh hoạ" : ""}</small></span><i class="fas fa-arrow-up"></i>
           </div>`).join("");
         menu.classList.toggle("above", innerHeight - input.getBoundingClientRect().bottom < 300 && input.getBoundingClientRect().top > 300);
         menu.hidden = false;
@@ -200,7 +202,7 @@ $(function () {
     setupSuggestions(s.projects, photos);
     $("#projectPhotos").html(s.projects.map(p => `
       <a draggable="false" href="listings.html?projectId=${p.id}">
-        ${photos[p.id] ? `<img draggable="false" loading="lazy" src="img/projects/${photos[p.id]}.webp" alt="">` : ""}
+        ${photos[p.id] ? `<span class="project-sample">Ảnh minh hoạ</span><img draggable="false" loading="lazy" src="img/projects/${photos[p.id]}.webp" alt="">` : ""}
         <strong>${esc(p.name)} <small>${p.count} tin ↗</small></strong>
       </a>`).join("") || noteHtml("Chưa có dự án."));
     if (s.projects.length) setupProjects();

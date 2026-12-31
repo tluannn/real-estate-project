@@ -8,9 +8,10 @@
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="css/fonts.css?v=5">
-  <link rel="stylesheet" href="css/site.css?v=15">
+  <link rel="stylesheet" href="css/site.css?v=17">
   <link rel="stylesheet" href="css/home.css?v=15">
-  <link rel="stylesheet" href="css/browse.css?v=8">
+  <link rel="stylesheet" href="css/browse.css?v=10">
+  <link rel="stylesheet" href="css/ai.css?v=4">
 </head>
 <body class="market listings">
   <header id="header"></header>
@@ -46,9 +47,11 @@
                 </select></div>
           <div class="form-group"><label for="direction">Hướng</label><select class="custom-select" id="direction" name="direction"></select></div>
           </div>
+          <p id="extraInfo" class="small text-muted mt-3 mb-0"></p>
           <div class="filter-actions"><a href="listings.html">Xoá bộ lọc</a><button class="btn btn-accent">Áp dụng bộ lọc</button></div>
         </div>
       </form>
+      <div id="aiBanner" class="ai-banner" role="status" hidden></div>
       <div id="applied" aria-label="Bộ lọc đang dùng"></div>
       <div class="toolbar">
         <span id="range"></span>
@@ -68,10 +71,13 @@
   <script src="vendor/jquery/jquery.min.js"></script>
   <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
-  <script src="js/common.js?v=2"></script>
+  <script src="js/common.js?v=3"></script>
   <script src="js/listing-photos.js?v=2"></script>
-  <script src="js/site.js?v=15"></script>
-  <script src="js/saved.js?v=15"></script>
-  <script src="js/listings.js?v=15"></script>
+  <script src="js/quality.js?v=2"></script>
+  <script src="js/site.js?v=18"></script>
+  <script src="js/saved.js?v=16"></script>
+  <script src="js/price-filter.js?v=1"></script>
+  <script src="js/ai.js?v=3"></script>
+  <script src="js/listings.js?v=19"></script>
 </body>
 </html>

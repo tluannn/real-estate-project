@@ -7,5 +7,5 @@ public record ListingFilter(
         String keyword, Integer type, Integer request,
         Integer provinceId, Integer districtId, Integer projectId,
         Long minPrice, Long maxPrice, BigDecimal minAcreage, BigDecimal maxAcreage,
-        Integer bedroom, Integer direction, String sort) {
+        Integer bedroom, Integer direction, Integer bath, Integer legalDoc, String sort) {
 }

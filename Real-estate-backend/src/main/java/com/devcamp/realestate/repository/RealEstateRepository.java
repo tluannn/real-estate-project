@@ -34,6 +34,12 @@ public interface RealEstateRepository extends BaseRepository<RealEstate> {
     @Query("select r.request, count(r) from RealEstate r where r.status = 1 group by r.request")
     List<Object[]> countByRequest();
 
+    @Query("select distinct r.bath from RealEstate r where r.status = 1 and r.bath > 0 order by r.bath")
+    List<Integer> publishedBaths();
+
+    @Query("select distinct r.legalDoc from RealEstate r where r.status = 1 and r.legalDoc > 0 order by r.legalDoc")
+    List<Integer> publishedLegalCodes();
+
     @Query("select r.projectId, count(r) from RealEstate r where r.status = 1 and r.projectId is not null "
             + "group by r.projectId order by count(r) desc")
     List<Object[]> countByProject(Pageable pageable);
@@ -46,4 +52,12 @@ public interface RealEstateRepository extends BaseRepository<RealEstate> {
             + "group by year(r.dateCreate), month(r.dateCreate) "
             + "order by year(r.dateCreate) desc, month(r.dateCreate) desc")
     List<Object[]> countByMonth(Pageable pageable);
+
+    @Query("select r.price, r.priceRent, r.acreage from RealEstate r "
+            + "where r.status = 1 and r.request = :request and r.projectId = :projectId")
+    List<Object[]> marketPricesByProject(Integer projectId, Integer request);
+
+    @Query("select r.price, r.priceRent, r.acreage from RealEstate r "
+            + "where r.status = 1 and r.request = :request and r.districtId = :districtId")
+    List<Object[]> marketPricesByDistrict(Integer districtId, Integer request);
 }

@@ -34,6 +34,10 @@ Mặc định kết nối bằng tài khoản `root`, không mật khẩu như X
 | `JWT_SECRET` | Khoá ký token, ít nhất 32 ký tự | Sinh ngẫu nhiên mỗi lần chạy |
 | `CORS_ORIGINS` | Địa chỉ frontend được phép gọi | localhost, mọi cổng |
 | `UPLOAD_DIR` | Thư mục lưu ảnh | `uploads` |
+| `GEMINI_API_KEY` (hoặc `AI_API_KEY`) | Khoá Gemini API cho tính năng tìm kiếm tự nhiên & trợ lý đăng tin | Trống (tự fallback sang bộ phân tích tiếng Việt) |
+| `AI_MODEL` | Model Gemini sử dụng | `gemini-2.5-flash` |
+| `AI_TIMEOUT_SECONDS` | Thời gian chờ tối đa khi gọi Gemini API | `15` |
+| `AI_RATE_LIMIT_PER_MINUTE` | Giới hạn số yêu cầu AI mỗi phút trên mỗi IP / tài khoản | `20` |
 
 ## Tài khoản thử
 
@@ -71,6 +75,10 @@ Luồng xử lý: client → JwtAuthFilter → Controller → Service → Reposi
 | `POST /api/auth/login` | Nhân viên đăng nhập | Mọi người |
 | `/api/account/**` | Tin và đơn của tôi | Khách đã đăng nhập |
 | `/api/{bảng}` (GET, POST, PUT) | Quản lý từng bảng | Nhân viên |
+| `POST /api/public/ai/chat` | Trò chuyện với trợ lý AI: trả tin thật phù hợp và đánh giá tin đang xem | Mọi người |
+| `POST /api/public/ai/search` | Chuyển câu tiếng Việt tự nhiên thành bộ lọc danh mục | Mọi người |
+| `POST /api/ai/listing/parse` | Bóc tách đoạn tin rao thành dữ liệu biểu mẫu đăng tin | Đã đăng nhập |
+| `POST /api/ai/listing/draft` | Gợi ý tiêu đề, mô tả và cảnh báo mâu thuẫn / giá lệch mặt bằng | Đã đăng nhập |
 | `DELETE /api/{bảng}/{id}` | Xoá | Quản trị viên hoặc STAFF với tin BĐS do mình tạo |
 | `/api/employees`, `/api/subscriptions` | Nhân viên, đăng ký thông báo | Quản trị viên |
 

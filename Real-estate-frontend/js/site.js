@@ -106,7 +106,7 @@ function listingPhotos(r) {
 }
 
 function drawnHtml(r, src = samplePhoto(r.id, r.type)) {
-  return `<div class="drawn"><img src="${esc(src)}" alt="${esc(r.title || "Ảnh minh hoạ bất động sản")}" loading="lazy"><span class="drawn-note">Ảnh minh hoạ</span></div>`;
+  return `<div class="drawn"><img src="${esc(src)}" alt="" data-sample loading="lazy"><span class="drawn-note">Ảnh minh hoạ</span></div>`;
 }
 
 function mediaHtml(r, photo = listingPhotos(r)[0]) {
@@ -116,26 +116,38 @@ function mediaHtml(r, photo = listingPhotos(r)[0]) {
 
 // Sự kiện error của ảnh không nổi bọt nên phải bắt ở pha capture
 document.addEventListener("error", e => {
-  const id = e.target.dataset?.fallback;
-  if (id) $(e.target).replaceWith(drawnHtml({ id: +id, type: +e.target.dataset.type, title: e.target.alt }));
+  const img = e.target;
+  if (!img.matches?.("img[data-fallback], img[data-sample]")) return;
+  const container = img.closest(".drawn") || img;
+  const viewer = img.closest("#fullPhoto");
+  if (viewer) $("#photoCount").text("Không tải được ảnh");
+  $(container).replaceWith('<span class="photo-error">Không tải được ảnh</span>');
 }, true);
 
 /* ---------- Thẻ tin ---------- */
 
-function cardHtml(r) {
+function cardHtml(r, duplicate = false) {
+  const issues = listingQuality.conflicts(r);
+  const age = listingQuality.old(r) ? "Tin cũ · " + formatDate(r.dateCreate) :
+    formatDate(r.dateCreate) || "Chưa rõ ngày đăng";
+  const warning = [issues.length ? "Cần kiểm tra" : "", duplicate ? "Nghi trùng" : ""].filter(Boolean).join(" · ");
+  const unit = listingQuality.unitPrice(r, issues);
   const facts = [
     r.acreage > 0 ? `<span><i class="fas fa-vector-square"></i>${numberVi.format(r.acreage)} m²</span>` : "",
     r.bedroom > 0 ? `<span><i class="fas fa-bed"></i>${r.bedroom} PN</span>` : "",
+    r.bath > 0 ? `<span><i class="fas fa-bath" aria-hidden="true"></i>${esc(r.bath)} WC</span>` : "",
     DIRECTIONS[r.direction] ? `<span><i class="far fa-compass"></i>${DIRECTIONS[r.direction]}</span>` : ""
   ].join("");
   return `
     <a class="listing" href="detail.html?id=${r.id}">
       <div class="listing-media">${mediaHtml(r)}<span class="tag tag-${isRent(r.request) ? "rent" : "sale"}">${esc(REQUESTS[r.request] || "Tin đăng")}</span></div>
       <div class="listing-body">
-        <div class="listing-price">${listingPrice(r)}</div>
-        <h3>${esc(r.title)}</h3>
-        <p class="listing-place">${esc([r.address, r.district].filter(Boolean).join(", "))}</p>
-        <div class="listing-facts">${facts}</div>
+        <div class="listing-meta"><span>${esc(age)}</span>${warning ? `<strong><i class="fas fa-exclamation-triangle" aria-hidden="true"></i>${warning}</strong>` : ""}</div>
+        <div class="listing-price">${listingPrice(r)}${issues.length ? " <small>Giá cần xác nhận</small>" : ""}</div>
+        ${unit ? `<div class="unit-price">${esc(unit)}</div>` : ""}
+        <h3>${esc(r.title?.trim() || "Tin #" + r.id)}</h3>
+        <p class="listing-place">${esc(listingQuality.address(r, true) || r.project || "Chưa có địa chỉ")}</p>
+        <div class="listing-facts">${facts || "Chưa có thông số"}</div>
       </div>
     </a>`;
 }

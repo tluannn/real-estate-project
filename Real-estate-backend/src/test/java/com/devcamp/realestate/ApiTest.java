@@ -212,6 +212,32 @@ class ApiTest {
     }
 
     @Test
+    void kiemTraKhoangGiaVaDuLieuBoLoc() throws Exception {
+        String url = "/api/public/realestates";
+        RealEstate rent = listing(3, 100L, 9_000_000, 1);
+        rent.setBath(2);
+        rent.setLegalDoc(7);
+        realEstates.save(rent);
+        listing(0, 0L, 0, 1);
+        RealEstate pending = listing(0, 10L, 0, 0);
+        pending.setBath(3);
+        pending.setLegalDoc(9);
+        realEstates.save(pending);
+        mvc.perform(get("/api/public/stats")).andExpect(jsonPath("$.baths", hasSize(1)))
+                .andExpect(jsonPath("$.baths[0]").value(2)).andExpect(jsonPath("$.legalCodes", hasSize(1)))
+                .andExpect(jsonPath("$.legalCodes[0]").value(7));
+        mvc.perform(get(url).param("request", "3").param("minPrice", "9000000").param("maxPrice", "9000000")
+                .param("bath", "2").param("legalDoc", "7")).andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get(url).param("minPrice", "0")).andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get(url).param("bath", "1")).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get(url).param("legalDoc", "9")).andExpect(jsonPath("$.totalElements").value(0));
+        for (String field : List.of("minPrice", "maxPrice", "bath", "legalDoc")) {
+            mvc.perform(get(url).param(field, "-1")).andExpect(status().isBadRequest());
+        }
+        mvc.perform(get(url).param("minPrice", "100").param("maxPrice", "99")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void khachDangTinPhaiChoDuyetVaChiSuaTinCuaMinh() throws Exception {
         String a = register("0900000001");
         String b = register("0900000002");
