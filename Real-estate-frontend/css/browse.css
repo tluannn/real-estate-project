@@ -38,11 +38,25 @@
 .gallery-main { width: 100%; padding: 0; display: block; cursor: zoom-in; aspect-ratio: 1.65; }
 .zoom { position: absolute; left: 16px; bottom: 16px; padding: 8px 13px; background: #0c2527ad; color: white; border-radius: 10px; pointer-events: none; }
 .photo-wrap .tag { pointer-events: none; }
-#viewer { border: none; border-radius: 12px; background: #0a1919; padding: 0; }
-#viewer::backdrop { background: #051c1ce8; }
-#viewer .drawn-note { display: none; }
-#viewer button { position: absolute; top: 12px; right: 12px; z-index: 1; font-size: 22px; padding: 4px 14px; }
-#fullPhoto img { display: block; width: 92vw; height: 86vh; object-fit: contain; }
+html:has(#viewer[open]) { overflow: hidden; }
+#viewer { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: transparent; color: white; padding: 0; }
+#viewer::backdrop { background: #0b1919; }
+#viewer form { height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 2vw; }
+#photoCount { margin-right: auto; font-variant-numeric: tabular-nums; font-size: 14px; }
+#viewer button { background: #233736; color: white; border: 1px solid #ffffff40; width: 44px; height: 44px; border-radius: 50%; }
+#viewer button:hover, #viewer button:focus-visible { background: var(--brand); }
+#viewer [data-step] { position: absolute; top: 50%; left: 2vw; }
+#viewer [data-step="1"] { left: auto; right: 2vw; }
+#fullPhoto { width: 100%; height: calc(100% - 88px); overflow: hidden; user-select: none; cursor: zoom-in; }
+#fullPhoto img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+#fullPhoto .drawn-note { display: none; }
+#fullPhoto.zoomed { cursor: grab; touch-action: none; }
+#fullPhoto.zoomed:active { cursor: grabbing; }
+#fullPhoto.zoomed img { width: 200%; height: 200%; max-width: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #viewer[open] img { animation: reveal-photo .23s ease-out; }
+  @keyframes reveal-photo { from { opacity: .65; transform: scale(.97); } }
+}
 .sheet, #orderForm { border-color: var(--border); box-shadow: 0 6px 22px #132e2709; }
 .sheet h2, #orderForm h2 { font-size: 21px; font-weight: 600; }
 #orderForm { position: sticky; top: 96px; scroll-margin-top: 122px; border-top: 4px solid var(--brand); }

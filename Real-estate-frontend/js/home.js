@@ -62,11 +62,17 @@ $(function () {
   function setupProjects() {
     const track = document.getElementById("projectPhotos");
     const nav = document.getElementById("projectDots");
+    const prev = document.getElementById("projectPrev");
+    const next = document.getElementById("projectNext");
+    prev.onclick = () => showPage(page - 1);
+    next.onclick = () => showPage(page + 1);
     const cards = [...track.querySelectorAll("a")];
     let page = 0, columns, pages, offset, end;
 
     function showPage(index) {
       page = Math.max(0, Math.min(index, pages - 1));
+      prev.disabled = page === 0;
+      next.disabled = page === pages - 1;
       const first = Math.min(page * columns, Math.max(0, cards.length - columns));
       const stride = cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
       offset = first * stride;
@@ -110,6 +116,73 @@ $(function () {
     location.href = "listings.html?" + $.param($(this).serializeArray().filter(x => x.value.trim() !== ""));
   });
 
+  function setupSuggestions(projects, photos) {
+    const input = document.getElementById("keyword");
+    const menu = document.getElementById("suggestions");
+    const normalize = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replaceAll("đ", "d");
+    let timer, active = -1, revision = 0;
+    function dismiss() {
+      clearTimeout(timer);
+      revision++;
+      menu.hidden = true;
+      active = -1;
+      input.removeAttribute("aria-activedescendant");
+      input.setAttribute("aria-expanded", "false");
+    }
+    function choose(option) {
+      input.value = option.dataset.value;
+      dismiss();
+    }
+    function suggest() {
+      dismiss();
+      const keyword = input.value.trim();
+      if (!keyword || innerWidth < 992) return;
+      const token = revision;
+      const matches = projects.filter(p => normalize(p.name).includes(normalize(keyword))).slice(0, 4);
+      const rows = matches.map(p => ({ value: p.name, info: "Dự án · " + p.count + " tin", image: photos[p.id] && "img/projects/" + photos[p.id] + ".webp" }));
+      function show() {
+        if (!rows.length) return;
+        menu.innerHTML = rows.map(({ value, info, image }, i) =>
+          `<div role="option" id="suggest-${i}" aria-selected="false" data-value="${esc(value)}">
+            ${image ? `<img src="${esc(image)}" alt="">` : '<i class="fas fa-map-marker-alt"></i>'}
+            <span><strong>${esc(value)}</strong><small>${esc(info)}</small></span><i class="fas fa-arrow-up"></i>
+          </div>`).join("");
+        menu.classList.toggle("above", innerHeight - input.getBoundingClientRect().bottom < 300 && input.getBoundingClientRect().top > 300);
+        menu.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+      }
+      show();
+      if (keyword.length < 2 || rows.length === 4) return;
+      timer = setTimeout(async () => {
+        try {
+          const data = await api.get("/public/realestates", { keyword, request: $request.filter(":checked").val(), size: 12 });
+          if (token !== revision || active >= 0) return;
+          for (const r of data.content) {
+            if (!r.address || !normalize(r.address).includes(normalize(keyword)) || rows.some(row => row.value === r.address)) continue;
+            rows.push({ value: r.address, info: r.project || r.district || "Địa chỉ", image: listingPhotos(r)[0].src });
+            if (rows.length === 4) break;
+          }
+          show();
+        } catch { /* Vẫn có thể tìm theo từ khoá khi API gợi ý lỗi. */ }
+      }, 200);
+    }
+    $(input).on("input focus", suggest).on("blur", dismiss).on("keydown", e => {
+      if (menu.hidden || e.originalEvent.isComposing) return;
+      if (e.key === "Escape") return dismiss();
+      if (e.key === "Enter" && active >= 0) {
+        e.preventDefault();
+        return choose(menu.children[active]);
+      }
+      if (!["ArrowUp", "ArrowDown"].includes(e.key)) return;
+      e.preventDefault();
+      const count = menu.children.length;
+      active = e.key === "ArrowDown" ? (active + 1) % count : (active <= 0 ? count : active) - 1;
+      $(menu.children).attr("aria-selected", "false").eq(active).attr("aria-selected", "true");
+      input.setAttribute("aria-activedescendant", menu.children[active].id);
+    });
+    $(menu).on("mousedown", e => e.preventDefault()).on("click", "[role=option]", function () { choose(this); });
+  }
+
   api.get("/public/stats").then(s => {
     $("#projectId").append(s.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`));
     const photos = {
@@ -124,6 +197,7 @@ $(function () {
       3076: "hado-centrosa",
       3077: "empire-city"
     };
+    setupSuggestions(s.projects, photos);
     $("#projectPhotos").html(s.projects.map(p => `
       <a draggable="false" href="listings.html?projectId=${p.id}">
         ${photos[p.id] ? `<img draggable="false" loading="lazy" src="img/projects/${photos[p.id]}.webp" alt="">` : ""}
@@ -139,6 +213,7 @@ $(function () {
     $("#projectPhotos").html(errorHtml(e));
   });
 
+  $("#saleList, #rentList").html(skeletonCardsHtml(6));
   const load = (request, target) => api.get("/public/realestates", { request, size: 6 })
     .then(p => $(target).html(cardsHtml(p.content) || noteHtml("Chưa có tin.")))
     .catch(e => $(target).html(errorHtml(e)));

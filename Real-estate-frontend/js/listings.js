@@ -10,6 +10,8 @@ $(function () {
   updateHeading(readUrl().request);
 
   const SIZE = 12;
+  const placeholders = skeletonCardsHtml(SIZE);
+  $("#list").attr("aria-busy", "true").html(placeholders);
   const $form = $("#filters");
   const FIELDS = ["keyword", "request", "type", "provinceId", "districtId", "projectId", "price", "acreage", "bedroom", "direction"];
 
@@ -91,14 +93,14 @@ $(function () {
     const [minPrice, maxPrice] = (p.price || "-").split("-");
     const [minAcreage, maxAcreage] = (p.acreage || "-").split("-");
     const page = Math.max((parseInt(p.page, 10) || 1) - 1, 0);
-    $("#list").addClass("is-loading").attr("aria-busy", "true");
+    if (!$("#list .skeleton").length) $("#list").attr("aria-busy", "true").html(placeholders);
     api.get("/public/realestates", {
       keyword: p.keyword, request: p.request, type: p.type, provinceId: p.provinceId, districtId: p.districtId,
       projectId: p.projectId, bedroom: p.bedroom, direction: p.direction, sort: p.sort,
       minPrice, maxPrice, minAcreage, maxAcreage, page, size: SIZE
     }).then(r => ticket === latest && render(r))
       .catch(e => { if (ticket === latest) { $("#list").html(errorHtml(e)); $("#summary, #range").text(""); $("#pages").empty(); } })
-      .always(() => ticket === latest && $("#list").removeClass("is-loading").attr("aria-busy", "false"));
+      .always(() => ticket === latest && $("#list").attr("aria-busy", "false"));
   }
 
   function render(r) {

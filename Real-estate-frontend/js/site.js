@@ -23,7 +23,7 @@ function renderLayout() {
     <nav class="navbar navbar-expand-lg site-nav">
       <div class="container">
         <a class="navbar-brand" href="index.html">${market ? '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="var(--brand)" stroke-width="3.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 34V16L20 4l16 12v18H25V22l-5-4-5 4v12Z"/></svg>Home<span>24h</span>' : '<span class="brand-mark" aria-hidden="true"></span>Home24h'}</a>
-        ${market ? '<button class="btn" id="saved" aria-label="Tin đã lưu" aria-haspopup="dialog"><i class="far fa-heart"></i></button>' : ''}
+        ${market ? '<button class="btn" id="saved" aria-label="Tin đã lưu" aria-haspopup="dialog"><i class="far fa-heart"></i><span id="savedCount" hidden></span></button>' : ''}
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Mở mục điều hướng">
           <i class="fas fa-bars"></i>
         </button>
@@ -46,6 +46,7 @@ function renderLayout() {
         </div>
       </div>
     </nav>`);
+  updateScroll();
   $("#footer").html(`
     <div class="container">
       <div class="row">
@@ -158,4 +159,47 @@ function priceOptions(request) {
   return `<option value="">Mọi mức giá</option>` + list.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
 }
 
-$(renderLayout);
+function skeletonCardsHtml(count) {
+  return `<article class="skeleton" aria-hidden="true">
+    <div class="listing-media"></div>
+    <div class="listing-body"><span></span><span></span><span></span><span></span><div class="listing-facts"><span></span></div></div>
+  </article>`.repeat(count);
+}
+
+let toastTimer;
+function showToast(message, type = "info") {
+  const region = document.getElementById("notifications");
+  const host = document.querySelector("dialog[open]") || document.body;
+  if (region.parentElement !== host) {
+    host.append(region);
+    if (host !== document.body) host.addEventListener("close", () => document.body.append(region), { once: true });
+  }
+  const toast = document.createElement("div");
+  toast.className = "site-toast " + type;
+  toast.textContent = message;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.setAttribute("aria-label", "Đóng thông báo");
+  close.innerHTML = '<i class="fas fa-times"></i>';
+  close.onclick = () => toast.remove();
+  toast.append(close);
+  region.replaceChildren(toast);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.remove(), 2800);
+}
+
+function updateScroll() {
+  document.querySelector(".site-nav").classList.toggle("is-scrolled", scrollY > 12);
+  document.getElementById("backTop").hidden = scrollY <= 420;
+}
+
+$(function () {
+  $("body").append(`
+    <button type="button" id="backTop" class="btn btn-accent" aria-label="Lên đầu trang" hidden><i class="fas fa-arrow-up"></i></button>
+    <div id="notifications" aria-live="polite" aria-atomic="true"></div>`);
+  $("#backTop").on("click", () => window.scrollTo({
+    top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+  }));
+  renderLayout();
+  window.addEventListener("scroll", updateScroll, { passive: true });
+});

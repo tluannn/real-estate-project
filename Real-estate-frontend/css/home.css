@@ -49,6 +49,20 @@
 
 #searchForm { position: relative; z-index: 2; margin-top: -109px; pointer-events: none; }
 #searchForm > * { pointer-events: auto; }
+#suggestions {
+  position: absolute; left: 16px; top: calc(100% - 10px); width: min(440px, 92%);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: 0 16px 44px #09282529; padding: 6px;
+}
+#suggestions.above { top: auto; bottom: 86px; }
+#suggestions [role=option] { display: flex; align-items: center; gap: 12px; padding: 9px; border-radius: 10px; cursor: pointer; }
+#suggestions [role=option]:hover, #suggestions [aria-selected=true] { background: var(--brand-soft); color: var(--brand-deep); }
+#suggestions img { width: 66px; height: 46px; object-fit: cover; border-radius: 7px; }
+#suggestions span { min-width: 0; flex: 1; }
+#suggestions strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#suggestions small { color: var(--muted); font-size: 13px; }
+#suggestions i { color: var(--brand); transform: rotate(-45deg); margin-right: 6px; }
+@media (max-width: 991px) { #suggestions { display: none; } }
 .search-tabs { display: flex; width: max-content; border-radius: 15px 15px 0 0; overflow: hidden; background: #0b3734e6; }
 #searchForm label { margin: 0; cursor: pointer; font-weight: 600; }
 .search-tabs input { position: absolute; opacity: 0; pointer-events: none; }
@@ -90,6 +104,28 @@
 .listing-price { font-size: 22px; }
 .listing h3 { font-size: 17px; }
 .listing-place, .listing-facts { font-size: 14px; }
+.project-carousel { position: relative; }
+.project-carousel > button { display: none; }
+@media (min-width: 992px) {
+  .project-carousel > button {
+    display: grid; place-items: center; position: absolute; top: 50%; transform: translateY(-50%); z-index: 1;
+    width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); color: var(--brand-deep); box-shadow: var(--shadow-md);
+  }
+  #projectPrev { left: -21px; }
+  #projectNext { right: -21px; }
+  .project-carousel > button:enabled:hover { background: var(--brand); color: var(--surface); }
+  .project-carousel > button:disabled { color: var(--border-strong); background: var(--surface-alt); cursor: default; }
+  .project-carousel:has(#projectPrev:disabled):has(#projectNext:disabled) > button { display: none; }
+}
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+  .hero h1, #heroLead, #searchForm { animation: hero-in .32s ease-out backwards; }
+  #heroLead { animation-delay: .05s; }
+  #searchForm { animation-delay: .1s; }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(10px); } }
+  #projectPhotos img { transition: transform .35s ease-out; }
+  #projectPhotos:not(.is-dragging) a:hover img { transform: scale(1.05); }
+}
 .project-window { overflow: clip; touch-action: pan-y pinch-zoom; user-select: none; }
 #projectPhotos {
   --columns: 3; grid-template-columns: none; grid-auto-flow: column;

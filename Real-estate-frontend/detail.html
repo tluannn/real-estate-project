@@ -8,17 +8,23 @@
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="css/fonts.css?v=5">
-  <link rel="stylesheet" href="css/site.css?v=8">
-  <link rel="stylesheet" href="css/home.css?v=13">
-  <link rel="stylesheet" href="css/browse.css?v=8">
+  <link rel="stylesheet" href="css/site.css?v=15">
+  <link rel="stylesheet" href="css/home.css?v=15">
+  <link rel="stylesheet" href="css/browse.css?v=9">
 </head>
 <body class="market detail">
   <header id="header"></header>
   <main>
     <div class="container pt-4" id="detail"><p>Đang tải…</p></div>
     <dialog id="viewer" aria-label="Ảnh bất động sản">
-      <form method="dialog"><button class="btn btn-light" aria-label="Đóng ảnh">×</button></form>
+      <form method="dialog">
+        <span id="photoCount" aria-live="polite"></span>
+        <button type="button" id="photoZoom" aria-label="Phóng to"><i class="fas fa-search-plus"></i></button>
+        <button aria-label="Đóng ảnh" autofocus><i class="fas fa-times"></i></button>
+      </form>
       <div id="fullPhoto"></div>
+      <button data-step="-1" aria-label="Ảnh trước"><i class="fas fa-chevron-left"></i></button>
+      <button data-step="1" aria-label="Ảnh sau"><i class="fas fa-chevron-right"></i></button>
     </dialog>
   </main>
   <footer id="footer"></footer>
@@ -28,9 +34,9 @@
   <script src="js/config.js"></script>
   <script src="js/common.js?v=2"></script>
   <script src="js/listing-photos.js?v=2"></script>
-  <script src="js/site.js?v=6"></script>
-  <script src="js/saved.js?v=2"></script>
+  <script src="js/site.js?v=15"></script>
+  <script src="js/saved.js?v=15"></script>
   <script src="js/order.js?v=1"></script>
-  <script src="js/detail.js?v=6"></script>
+  <script src="js/detail.js?v=15"></script>
 </body>
 </html>

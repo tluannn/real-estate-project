@@ -3,7 +3,11 @@
 const savedKey = "home24h.saved." + (currentCustomer()?.id ?? "guest");
 const readSaved = () => new Set((localStorage.getItem(savedKey) || "").split(",").filter(id => /^\d+$/.test(id)));
 let saved = readSaved();
-const updateHeart = () => $("#saved i").toggleClass("fas", saved.size > 0).toggleClass("far", !saved.size);
+function updateHeart() {
+  $("#saved i").toggleClass("fas", saved.size > 0).toggleClass("far", !saved.size);
+  $("#savedCount").text(saved.size).prop("hidden", !saved.size);
+  $("#saved").attr("aria-label", saved.size ? "Tin đã lưu (" + saved.size + ")" : "Tin đã lưu");
+}
 $(updateHeart);
 window.addEventListener("pageshow", e => {
   if (!e.persisted) return;
@@ -47,6 +51,7 @@ $(document).on("click", ".heart", function () {
     return;
   }
   updateHeart();
+  showToast(active ? "Đã lưu tin" : "Đã bỏ lưu tin", "success");
   $(`.heart[data-id="${id}"]`).attr("aria-pressed", String(active))
     .find("i").toggleClass("fas", active).toggleClass("far", !active);
   if (!active) {
@@ -64,9 +69,9 @@ $(document).on("click", "#saved", function () {
   document.getElementById("savedDialog").showModal();
   $("#savedList").html(saved.size ? "" : emptySaved);
   for (const id of saved) {
-    const $slot = $('<article>Đang tải…</article>').appendTo("#savedList");
+    const $slot = $(skeletonCardsHtml(1)).appendTo("#savedList");
     api.get("/public/realestates/" + id)
       .then(r => $slot.replaceWith(savedCard(r)))
-      .catch(e => $slot.html(errorHtml(e) + saveButton(id, id)));
+      .catch(e => $slot.removeClass("skeleton").removeAttr("aria-hidden").html(errorHtml(e) + saveButton(id, id)));
   }
 });

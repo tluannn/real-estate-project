@@ -6,7 +6,7 @@ if (!me) location.replace("login.html");
 const isAdmin = me?.role === "ADMIN";
 
 function toast(message, ok = true) {
-  $(document).Toasts("create", { class: ok ? "bg-success" : "bg-danger", title: ok ? "Thành công" : "Có lỗi", body: esc(message), autohide: true, delay: ok ? 2500 : 6000 });
+  $(document).Toasts("create", { class: ok ? "notice-ok" : "notice-error", title: ok ? "Thành công" : "Có lỗi", body: esc(message), autohide: true, delay: ok ? 2500 : 6000 });
 }
 
 function statusBadge(map, value) {
@@ -21,8 +21,12 @@ function renderShell(active) {
   $("#navbar").html(`
     <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="Thu gọn menu"><i class="fas fa-bars"></i></a></li>
       <li class="nav-item d-none d-sm-block"><a class="nav-link" href="../index.html"><i class="fas fa-external-link-alt mr-1"></i> Trang khách hàng</a></li></ul>
-    <ul class="navbar-nav ml-auto align-items-center"><li class="nav-item mr-2">${esc(me.name)} <span class="badge badge-${isAdmin ? "info" : "secondary"}">${isAdmin ? "Quản trị viên (ADMIN)" : "HomeSeller (Nhân viên)"}</span></li>
-      <li class="nav-item"><button class="btn btn-sm btn-outline-secondary" id="logout">Đăng xuất</button></li></ul>`);
+    <ul class="navbar-nav ml-auto align-items-center"><li class="user-chip">
+        <span class="user-initial" aria-hidden="true">${esc(me.name?.trim().charAt(0).toUpperCase())}</span>
+        <span class="user-name" title="${esc(me.name)}">${esc(me.name)}</span>
+        <span class="badge">${isAdmin ? "Quản trị viên" : "Nhân viên"}</span>
+      </li>
+      <li class="nav-item"><button class="btn btn-sm btn-outline-secondary" id="logout"><i class="fas fa-sign-out-alt mr-1" aria-hidden="true"></i>Đăng xuất</button></li></ul>`);
   $("#sidebar").html(`
     <a href="index.html" class="brand-link"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">Home<span>24h</span> <small>Quản trị</small></span></a>
     <div class="sidebar"><nav class="mt-2"><ul class="nav nav-pills nav-sidebar flex-column nav-compact" data-widget="treeview" role="menu">
@@ -31,5 +35,5 @@ function renderShell(active) {
     </ul></nav></div>`);
   $("#logout").on("click", () => { api.session.clear(); location.href = "login.html"; });
   // Menu dài hơn màn hình: cuộn tới mục đang chọn
-  document.querySelector("#sidebar .nav-link.active")?.scrollIntoView({ block: "center" });
+  document.querySelector("#sidebar .nav-link.active")?.scrollIntoView({ block: "nearest" });
 }

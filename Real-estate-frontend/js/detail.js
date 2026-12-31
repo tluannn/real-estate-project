@@ -36,6 +36,7 @@ $(function () {
         <div>
           <h1 class="detail-title">${esc(r.title)}</h1>
           <p><i class="fas fa-map-marker-alt"></i> ${esc(place || r.project || "Chưa cập nhật địa chỉ")}</p>
+          <button type="button" id="copyLink" class="btn btn-sm btn-line mt-2"><i class="fas fa-link"></i>Sao chép liên kết</button>
         </div>
         <div class="price-block">
           <div class="detail-price">${listingPrice(r)}</div>${perM2}
@@ -62,6 +63,15 @@ $(function () {
       </div>
       <section class="mt-5" id="similar"></section>`);
 
+    $("#copyLink").on("click", async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        showToast("Đã sao chép liên kết tin", "success");
+      } catch {
+        window.prompt("Chọn và sao chép liên kết tin", location.href);
+      }
+    });
+
     if (fromList && history.length > 1) {
       $("#backList").on("click", e => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -69,14 +79,54 @@ $(function () {
         history.back();
       });
     }
-    $("#mainPhoto").on("click", function () {
-      $("#fullPhoto").html(this.innerHTML);
-      document.getElementById("viewer").showModal();
+    const viewer = document.getElementById("viewer");
+    const frame = document.getElementById("fullPhoto");
+    let current = 0;
+    function zoom(on) {
+      frame.classList.toggle("zoomed", on);
+      frame.scrollTo(on ? frame.clientWidth / 2 : 0, on ? frame.clientHeight / 2 : 0);
+      $("#photoZoom").attr("aria-label", on ? "Thu nhỏ" : "Phóng to")
+        .find("i").attr("class", on ? "fas fa-search-minus" : "fas fa-search-plus");
+    }
+    function selectPhoto(index) {
+      current = (index + photos.length) % photos.length;
+      $(".thumbs button").removeClass("active").attr("aria-pressed", "false")
+        .eq(current).addClass("active").attr("aria-pressed", "true");
+      $("#mainPhoto").html(mediaHtml(r, photos[current]));
+      if (!viewer.open) return;
+      zoom(false);
+      frame.innerHTML = $("#mainPhoto").html();
+      $("#photoCount").text(`Ảnh ${current + 1} / ${photos.length}${photos[current].sample ? " · Ảnh minh hoạ" : ""}`);
+    }
+    $(".thumbs").on("click", "button", function () { selectPhoto(+this.dataset.photo); });
+    $("#mainPhoto").on("click", () => {
+      viewer.showModal();
+      selectPhoto(current);
     });
-    $(".thumbs").on("click", "button", function () {
-      $(this).addClass("active").attr("aria-pressed", "true").siblings().removeClass("active").attr("aria-pressed", "false");
-      $("#mainPhoto").html(mediaHtml(r, photos[this.dataset.photo]));
+    $("#viewer [data-step]").prop("hidden", photos.length < 2).on("click", function () {
+      selectPhoto(current + Number(this.dataset.step));
     });
+    viewer.onkeydown = e => {
+      if (photos.length > 1 && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        selectPhoto(current + (e.key === "ArrowLeft" ? -1 : 1));
+      }
+    };
+    $("#photoZoom").on("click", () => zoom(!frame.classList.contains("zoomed")));
+    let drag;
+    frame.onpointerdown = e => {
+      if (e.button !== 0) return;
+      frame.setPointerCapture(e.pointerId);
+      drag = { x: e.clientX, y: e.clientY, left: frame.scrollLeft, top: frame.scrollTop };
+    };
+    frame.onpointermove = e => {
+      if (!frame.hasPointerCapture(e.pointerId) || !frame.classList.contains("zoomed")) return;
+      frame.scrollTo(drag.left + drag.x - e.clientX, drag.top + drag.y - e.clientY);
+    };
+    frame.onpointerup = e => {
+      if (frame.hasPointerCapture(e.pointerId) && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5)
+        zoom(!frame.classList.contains("zoomed"));
+    };
     initOrder(r);
     $("#goOrder").on("click", () => {
       document.getElementById("orderForm").scrollIntoView();

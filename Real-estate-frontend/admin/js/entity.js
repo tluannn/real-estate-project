@@ -58,7 +58,7 @@ $(async function () {
       case "photo": {
         const photos = photosOf(value);
         if (resource !== "realestates") return `${photos.length} ảnh`;
-        return photos.length ? `<img src="${photoUrl(photos[0])}" width="64" height="48" style="object-fit:cover" loading="lazy" alt="Ảnh tin #${row.id}">` : "";
+        return photos.length ? `<img src="${photoUrl(photos[0])}" width="56" height="42" loading="lazy" alt="Ảnh tin #${row.id}">` : "";
       }
       default: { const t = String(value); return t.length > 48 ? `<span title="${esc(t)}">${esc(t.slice(0, 48))}…</span>` : esc(t); }
     }
@@ -86,7 +86,7 @@ $(async function () {
   /* ---------- Bộ lọc ---------- */
 
   const filterFields = (entity.filters || []).map(field);
-  $("#filters").html(filterFields.map(f => `<div class="${f.name === "customerId" ? "col-12 col-md-6 col-xl-4" : "col-6 col-md-3"} mb-2"><label for="flt_${f.name}">${esc(f.label)}</label><select class="form-control form-control-sm" id="flt_${f.name}" data-filter="${f.name}">
+  $("#filters").html(filterFields.map(f => `<div class="${f.name === "customerId" ? "col-12 col-md-6 col-xl-4" : "col-6 col-md-3"}"><label for="flt_${f.name}">${esc(f.label)}</label><select class="form-control form-control-sm" id="flt_${f.name}" data-filter="${f.name}">
     <option value="">Tất cả</option>${f.type === "enum" ? options(f.map) : ""}</select></div>`).join("")).toggle(filterFields.length > 0);
   filterFields.filter(f => f.type === "ref").forEach(f => picker($("#flt_" + f.name), f, "Tất cả", $("body"), n => $("#flt_" + n).val()));
   const preset = new URLSearchParams(location.search).get("status");

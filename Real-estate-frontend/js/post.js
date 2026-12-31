@@ -56,13 +56,30 @@ $(function () {
 
   const drawPhotos = () => $("#photos").html(photos.map((p, i) => `<figure><img src="${photoUrl(p)}" alt="Ảnh ${i + 1}"><button type="button" data-remove="${i}" aria-label="Bỏ ảnh ${i + 1}">×</button></figure>`).join(""));
   $("#photos").on("click", "[data-remove]", function () { photos.splice($(this).data("remove"), 1); drawPhotos(); });
-  $("#files").on("change", async function () {
+  $("#files").on("dragenter dragover", function (e) {
+    e.preventDefault();
+    $(this).addClass("is-dragover");
+  }).on("dragleave drop", function (e) {
+    e.preventDefault();
+    $(this).removeClass("is-dragover");
+    if (e.type === "drop") uploadPhotos([...e.originalEvent.dataTransfer.files]);
+  }).on("change", function () {
     const files = [...this.files];
     this.value = "";
+    uploadPhotos(files);
+  });
+
+  async function uploadPhotos(files) {
+    if (!files.length || sending) return;
+    const accepted = document.getElementById("files").accept.split(",");
     const failed = [];
     uploading++;
     updateButton();
     for (const file of files) {
+      if (!accepted.includes(file.type) || !file.size || file.size > 5 * 1024 * 1024) {
+        failed.push(file.name + " (chọn ảnh JPG, PNG hoặc GIF tối đa 5 MB)");
+        continue;
+      }
       try {
         photos.push(await api.upload(file));
         drawPhotos();
@@ -73,7 +90,7 @@ $(function () {
     uploading--;
     updateButton();
     if (failed.length) showFormErrors($form, { message: "Ảnh chưa tải lên được, vui lòng chọn lại: " + failed.join(", ") });
-  });
+  }
 
   loadDistricts("");
   updateAmount();

@@ -20,6 +20,14 @@ const assert = require("node:assert/strict");
     }
     assert.equal(await p.locator("#projectPhotos a").count(), stats.projects.length);
     assert.equal(await p.locator("#projectList").count(), 0);
+    await p.fill("#keyword", stats.projects[0].name);
+    await p.waitForSelector("#suggestions [role=option]");
+    await p.keyboard.press("ArrowDown");
+    assert.equal(await p.getAttribute("#keyword", "aria-activedescendant"), "suggest-0");
+    await p.keyboard.press("Enter");
+    assert.equal(await p.inputValue("#keyword"), stats.projects[0].name);
+    assert.equal(await p.isVisible("#suggestions"), false);
+    await p.fill("#keyword", "");
     const photos = await p.locator("#projectPhotos img").evaluateAll(images => images.map(img => img.src));
     assert.equal(new Set(photos).size, stats.projects.length);
     for (const width of [320, 390, 768, 992, 1024, 1440]) {
